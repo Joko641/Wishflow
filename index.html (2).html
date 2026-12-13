@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WishFlow — Liste de Souhaits & Cadeaux</title>
+
+    <!-- Support PWA / Écran d'accueil iOS & Android -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="WishFlow">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2314080e'/%3E%3Ccircle cx='90' cy='90' r='56' fill='%23e50914'/%3E%3Cpath d='M90 54l10.5 21.5 23.5 3.4-17 16.6 4 23.5L90 107.8l-21 11.2 4-23.5-17-16.6 23.5-3.4z' fill='%23fbbf24'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#14080e">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22WishFlow%22%2C%22short_name%22%3A%22WishFlow%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2314080e%22%2C%22theme_color%22%3A%22%2314080e%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data:image/svg+xml,%253Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%253E%253Crect width='192' height='192' rx='42' fill='%252314080e'/%253E%253Ccircle cx='96' cy='96' r='58' fill='%2523e50914'/%253E%253Cpath d='M96 58l11 22 25 3.5-18 17.5 4.2 24.5L96 114l-22.2 11.5 4.2-24.5-18-17.5 25-3.5z' fill='%2523fbbf24'/%253E%253C/svg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image/svg+xml%22%7D%5D%7D">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Polices Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Variables de thème & animations fluides */
+        :root {
+            --bg-gradient-1: #14080e;
+            --bg-gradient-2: #58111a;
+            --bg-gradient-3: #0b3b2c;
+            --accent-color: #fbbf24;
+            --accent-glow: rgba(251, 191, 36, 0.45);
+            --glass-border-top: rgba(255, 255, 255, 0.48);
+            --glass-border-bottom: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --spring-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --fluid-easing: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body[data-theme="noel"] {
+            --bg-gradient-1: #14080e;
+            --bg-gradient-2: #58111a;
+            --bg-gradient-3: #0b3b2c;
+            --accent-color: #fbbf24;
+            --accent-glow: rgba(251, 191, 36, 0.45);
+        }
+
+        body[data-theme="printemps"] {
+            --bg-gradient-1: #2a1829;
+            --bg-gradient-2: #70294c;
+            --bg-gradient-3: #1b4d3e;
+            --accent-color: #f472b6;
+            --accent-glow: rgba(244, 114, 182, 0.45);
+        }
+
+        body[data-theme="ete"] {
+            --bg-gradient-1: #0c2d48;
+            --bg-gradient-2: #145da0;
+            --bg-gradient-3: #b45309;
+            --accent-color: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.45);
+        }
+
+        body[data-theme="automne"] {
+            --bg-gradient-1: #1c100b;
+            --bg-gradient-2: #7c2d12;
+            --bg-gradient-3: #451a03;
+            --accent-color: #fb923c;
+            --accent-glow: rgba(251, 146, 60, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-primary);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            background: radial-gradient(circle at 15% 15%, var(--bg-gradient-2) 0%, transparent 55%),
+                        radial-gradient(circle at 85% 80%, var(--bg-gradient-3) 0%, transparent 55%),
+                        linear-gradient(135deg, var(--bg-gradient-1) 0%, #09090b 100%);
+            background-attachment: fixed;
+            transition: background 0.8s var(--fluid-easing);
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+
+        /* =========================================================
+           ÉCRAN D'INTRODUCTION STYLE NETFLIX
+           ========================================================= */
+        #netflix-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at center, #1c080d 0%, #050507 78%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: opacity 0.75s var(--fluid-easing), transform 0.85s var(--fluid-easing);
+        }
+
+        #netflix-splash.splash-hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        .splash-glow-ring {
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent, rgba(229, 9, 20, 0.48), rgba(251, 191, 36, 0.35), transparent);
+            filter: blur(36px);
+            animation: spinSlow 6s linear infinite, pulseAura 2.2s ease-in-out infinite alternate;
+        }
+
+        .splash-rays {
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent 0px,
+                transparent 38px,
+                rgba(229, 9, 20, 0.05) 40px,
+                rgba(251, 191, 36, 0.05) 42px
+            );
+            mask-image: radial-gradient(circle at center, black 20%, transparent 72%);
+            -webkit-mask-image: radial-gradient(circle at center, black 20%, transparent 72%);
+            animation: raysExpand 2.5s ease-out forwards;
+        }
+
+        .netflix-logo-container {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: netflixZoomIntro 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .netflix-letter-ribbon {
+            filter: drop-shadow(0 0 28px rgba(229, 9, 20, 0.7));
+        }
+
+        .netflix-title-text {
+            letter-spacing: 0.25em;
+            background: linear-gradient(180deg, #ffffff 10%, #fca5a5 60%, #e50914 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(229, 9, 20, 0.35);
+            animation: letterSpacingReveal 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .splash-progress-track {
+            width: 220px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 28px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .splash-progress-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #e50914, #fbbf24);
+            box-shadow: 0 0 14px #e50914;
+            animation: splashProgressFill 2.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes netflixZoomIntro {
+            0% { opacity: 0; transform: scale(0.68) translateY(10px); }
+            25% { opacity: 1; transform: scale(1) translateY(0); }
+            85% { opacity: 1; transform: scale(1.06); }
+            100% { opacity: 1; transform: scale(1.14); }
+        }
+
+        @keyframes letterSpacingReveal {
+            0% { letter-spacing: 0.5em; opacity: 0; filter: blur(6px); }
+            35% { opacity: 1; filter: blur(0px); }
+            100% { letter-spacing: 0.24em; opacity: 1; }
+        }
+
+        @keyframes splashProgressFill {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseAura {
+            from { transform: scale(0.9); opacity: 0.65; }
+            to { transform: scale(1.15); opacity: 1; }
+        }
+
+        @keyframes raysExpand {
+            0% { transform: scaleX(0.4); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: scaleX(1.3); opacity: 0.6; }
+        }
+
+        /* =========================================================
+           LIQUID GLASS & ANIMATION DE GOUTTE D'EAU iOS
+           ========================================================= */
+        .liquid-glass-panel {
+            background: linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.14) 0%,
+                rgba(255, 255, 255, 0.05) 55%,
+                rgba(255, 255, 255, 0.09) 100%
+            );
+            backdrop-filter: blur(26px) saturate(190%);
+            -webkit-backdrop-filter: blur(26px) saturate(190%);
+            border-top: 1px solid var(--glass-border-top);
+            border-left: 1px solid rgba(255, 255, 255, 0.28);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid var(--glass-border-bottom);
+            box-shadow:
+                0 20px 45px -12px rgba(0, 0, 0, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.35),
+                inset 0 -8px 20px rgba(255, 255, 255, 0.03);
+            transition: transform 0.45s var(--spring-easing), box-shadow 0.4s ease, border-color 0.4s ease;
+        }
+
+        .liquid-btn {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                160deg,
+                rgba(255, 255, 255, 0.22) 0%,
+                rgba(255, 255, 255, 0.07) 50%,
+                rgba(255, 255, 255, 0.14) 100%
+            );
+            backdrop-filter: blur(22px) saturate(200%);
+            -webkit-backdrop-filter: blur(22px) saturate(200%);
+            border-top: 1px solid rgba(255, 255, 255, 0.55);
+            border-left: 1px solid rgba(255, 255, 255, 0.35);
+            border-right: 1px solid rgba(255, 255, 255, 0.14);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow:
+                0 10px 24px -6px rgba(0, 0, 0, 0.35),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+                inset 0 -3px 8px rgba(0, 0, 0, 0.18);
+            transition:
+                transform 0.42s var(--spring-easing),
+                background 0.3s ease,
+                box-shadow 0.35s ease;
+            user-select: none;
+            cursor: pointer;
+        }
+
+        /* Reflet supérieur façon goutte iOS */
+        .liquid-btn::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 10%;
+            right: 10%;
+            height: 36%;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.4s var(--spring-easing);
+        }
+
+        .liquid-btn:hover {
+            transform: translateY(-2px) scale(1.025);
+            background: linear-gradient(
+                160deg,
+                rgba(255, 255, 255, 0.28) 0%,
+                rgba(255, 255, 255, 0.11) 50%,
+                rgba(255, 255, 255, 0.19) 100%
+            );
+            box-shadow:
+                0 14px 30px -6px rgba(0, 0, 0, 0.42),
+                0 0 18px -2px var(--accent-glow),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.7);
+        }
+
+        .liquid-btn:active {
+            transform: scale(0.93, 1.04);
+        }
+
+        .liquid-btn-active {
+            background: linear-gradient(
+                155deg,
+                rgba(255, 255, 255, 0.38) 0%,
+                rgba(255, 255, 255, 0.16) 55%,
+                rgba(255, 255, 255, 0.26) 100%
+            );
+            border-top: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow:
+                0 10px 26px -4px var(--accent-glow),
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.75),
+                inset 0 -3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .liquid-btn-primary {
+            background: linear-gradient(
+                145deg,
+                color-mix(in srgb, var(--accent-color) 68%, white 20%) 0%,
+                color-mix(in srgb, var(--accent-color) 78%, black 15%) 100%
+            );
+            border-top: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow:
+                0 12px 28px -6px var(--accent-glow),
+                inset 0 2px 2px rgba(255, 255, 255, 0.65),
+                inset 0 -4px 10px rgba(0, 0, 0, 0.25);
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        /* Onde et rebond de goutte d'eau au clic */
+        .water-droplet-ripple {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0);
+            background: radial-gradient(
+                circle,
+                rgba(255, 255, 255, 0.82) 0%,
+                rgba(255, 255, 255, 0.36) 35%,
+                rgba(255, 255, 255, 0.08) 65%,
+                transparent 75%
+            );
+            box-shadow:
+                inset 0 0 12px rgba(255, 255, 255, 0.85),
+                0 0 16px rgba(255, 255, 255, 0.45);
+            animation: dropletSpread 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            z-index: 5;
+        }
+
+        .water-droplet-core {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.2);
+            background: radial-gradient(circle at 35% 35%, #ffffff, rgba(255, 255, 255, 0.2));
+            box-shadow: 0 2px 8px rgba(255, 255, 255, 0.65);
+            animation: dropletBounce 0.55s var(--spring-easing) forwards;
+            z-index: 6;
+        }
+
+        @keyframes dropletSpread {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0.95; }
+            60% { opacity: 0.55; }
+            100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+        }
+
+        @keyframes dropletBounce {
+            0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
+            45% { transform: translate(-50%, -85%) scale(1.25, 0.85); opacity: 0.9; }
+            75% { transform: translate(-50%, -45%) scale(0.9, 1.15); opacity: 0.5; }
+            100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+        }
+
+        /* =========================================================
+           CARTES DE CADEAUX, ÉTOILES & CHAMPS
+           ========================================================= */
+        .gift-card {
+            transition:
+                transform 0.55s var(--spring-easing),
+                opacity 0.4s ease,
+                box-shadow 0.4s ease,
+                border-color 0.4s ease;
+        }
+
+        .gift-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .gift-card.top-priority {
+            border-top: 1.5px solid rgba(251, 191, 36, 0.85);
+            border-left: 1px solid rgba(251, 191, 36, 0.45);
+            box-shadow:
+                0 22px 48px -12px rgba(0, 0, 0, 0.55),
+                0 0 32px -6px var(--accent-glow),
+                inset 0 1px 2px rgba(255, 255, 255, 0.5);
+        }
+
+        .star-btn {
+            transition: transform 0.35s var(--spring-easing), filter 0.25s ease;
+        }
+
+        .star-btn:hover {
+            transform: scale(1.28) rotate(-8deg);
+        }
+
+        .star-btn:active {
+            transform: scale(0.85);
+        }
+
+        .liquid-input {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .liquid-input::placeholder {
+            color: rgba(255, 255, 255, 0.48);
+        }
+
+        .liquid-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.65);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        #season-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+            width: max-content;
+            max-width: 92vw;
+        }
+
+        .toast-pill {
+            animation: toastSlideUp 0.45s var(--spring-easing) forwards;
+        }
+
+        @keyframes toastSlideUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 999px; }
+    </style>
+</head>
+<body data-theme="noel">
+
+    <!-- Écran d'introduction style Netflix -->
+    <div id="netflix-splash" aria-label="Chargement WishFlow">
+        <div class="splash-rays"></div>
+        <div class="splash-glow-ring"></div>
+
+        <div class="netflix-logo-container">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl flex items-center justify-center mb-5 relative"
+                 style="background: linear-gradient(145deg, rgba(229,9,20,0.22), rgba(255,255,255,0.06)); border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 20px 50px rgba(229,9,20,0.45);">
+                <svg class="w-16 h-16 sm:w-20 sm:h-20 netflix-letter-ribbon" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="netflixRibGrad" x1="10" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FF3B30"/>
+                            <stop offset="50%" stop-color="#E50914"/>
+                            <stop offset="100%" stop-color="#FBBF24"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M40 24C34 14 22 14 22 21C22 26 32 26 40 24Z" stroke="url(#netflixRibGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M40 24C46 14 58 14 58 21C58 26 48 26 40 24Z" stroke="url(#netflixRibGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 32L26 62L40 42L54 62L64 32" stroke="url(#netflixRibGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M40 7L41.8 11.2L46 13L41.8 14.8L40 19L38.2 14.8L34 13L38.2 11.2L40 7Z" fill="#FBBF24"/>
+                </svg>
+            </div>
+
+            <div class="netflix-title-text brand-font text-3xl sm:text-5xl font-extrabold uppercase">
+                WISHFLOW
+            </div>
+        </div>
+
+        <div class="splash-progress-track">
+            <div class="splash-progress-bar"></div>
+        </div>
+
+        <button type="button" onclick="hideSplashScreen()"
+                class="liquid-btn absolute bottom-8 right-8 px-4 py-2 rounded-full text-xs font-semibold text-white/85 z-10">
+            Passer ➔
+        </button>
+    </div>
+
+    <!-- Canvas des particules saisonnières -->
+    <canvas id="season-canvas"></canvas>
+
+    <!-- Conteneur principal -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 pb-24">
+
+        <!-- En-tête : Logo + Nom + Musique + Thèmes -->
+        <header class="liquid-glass-panel rounded-3xl p-4 sm:p-5 mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex items-center">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center relative shrink-0"
+                         style="background: linear-gradient(145deg, rgba(255,255,255,0.24), rgba(255,255,255,0.06)); border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 8px 20px rgba(0,0,0,0.25);">
+                        <svg class="w-7 h-7" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="headerLogoGrad" x1="12" y1="12" x2="68" y2="68" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#FFFFFF"/>
+                                    <stop offset="100%" stop-color="#FBBF24"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M40 24C34 14 22 14 22 21C22 26 32 26 40 24Z" stroke="url(#headerLogoGrad)" stroke-width="5" stroke-linecap="round"/>
+                            <path d="M40 24C46 14 58 14 58 21C58 26 48 26 40 24Z" stroke="url(#headerLogoGrad)" stroke-width="5" stroke-linecap="round"/>
+                            <path d="M16 32L26 62L40 42L54 62L64 32" stroke="url(#headerLogoGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="40" cy="11" r="3.5" fill="#FBBF24"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">WishFlow</h1>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1.5 p-1 rounded-2xl bg-black/20 border border-white/15 flex-wrap">
+                    <!-- Bouton cloche de musique de Noël -->
+                    <button type="button" id="xmas-music-btn" onclick="toggleChristmasMusic()"
+                            title="Musique de Noël (Vive le vent / Douce Nuit)"
+                            class="liquid-btn px-3 py-2 rounded-xl text-sm font-semibold flex items-center justify-center">
+                        <span id="xmas-music-icon">🔔</span>
+                    </button>
+                    <!-- Bouton casque lecteur de lien musical -->
+                    <button type="button" id="music-link-toggle-btn" onclick="toggleMusicPlayerDrawer()"
+                            title="Lecteur de lien musical"
+                            class="liquid-btn px-3 py-2 rounded-xl text-sm font-semibold flex items-center justify-center">
+                        <span>🎧</span>
+                    </button>
+                    <!-- Thèmes saisonniers (Noël collé à Printemps) -->
+                    <button type="button" onclick="setSeasonTheme('noel')" data-theme-btn="noel"
+                            class="liquid-btn liquid-btn-active px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                        <span>🎄</span><span>Noël</span>
+                    </button>
+                    <button type="button" onclick="setSeasonTheme('printemps')" data-theme-btn="printemps"
+                            class="liquid-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                        <span>🌸</span><span>Printemps</span>
+                    </button>
+                    <button type="button" onclick="setSeasonTheme('ete')" data-theme-btn="ete"
+                            class="liquid-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                        <span>☀️</span><span>Été</span>
+                    </button>
+                    <button type="button" onclick="setSeasonTheme('automne')" data-theme-btn="automne"
+                            class="liquid-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                        <span>🍂</span><span>Automne</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tiroir Musique de Noël & Lecteur de lien musical -->
+        <section id="music-player-drawer" class="hidden liquid-glass-panel rounded-3xl p-4 sm:p-5 mb-6 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-300/90 flex items-center gap-1.5">
+                        <span>🎶</span><span>Noël :</span>
+                    </span>
+                    <button type="button" onclick="selectChristmasTrack('jingle')" data-xmas-track="jingle"
+                            class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-xs font-semibold">
+                        🔔 Vive le vent
+                    </button>
+                    <button type="button" onclick="selectChristmasTrack('silent')" data-xmas-track="silent"
+                            class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-semibold">
+                        ✨ Douce Nuit
+                    </button>
+                    <button type="button" id="xmas-drawer-play-btn" onclick="toggleChristmasMusic()"
+                            class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold">
+                        ▶ Lecture
+                    </button>
+                    <div class="flex items-center gap-1.5 bg-black/20 px-2.5 py-1.5 rounded-xl border border-white/15">
+                        <span class="text-xs">🔉</span>
+                        <input type="range" id="xmas-volume-slider" min="0" max="100" value="55"
+                               oninput="updateChristmasVolume(this.value)"
+                               aria-label="Volume musique de Noël"
+                               class="w-16 sm:w-20 accent-amber-400 cursor-pointer">
+                    </div>
+                </div>
+
+                <form onsubmit="loadCustomMusicLink(event)" class="flex flex-1 max-w-xl items-center gap-2">
+                    <input type="url" id="custom-music-url"
+                           placeholder="Coller un lien musique (YouTube, Spotify, SoundCloud, MP3...)"
+                           class="liquid-input w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+                    <button type="submit" class="liquid-btn liquid-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">
+                        Charger
+                    </button>
+                </form>
+            </div>
+
+            <div id="native-audio-wrapper" class="hidden bg-black/25 border border-white/15 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                <button type="button" id="native-play-pause-btn" onclick="toggleNativeAudio()"
+                        class="liquid-btn px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">
+                    ▶ Lecture
+                </button>
+                <div class="flex-1 flex items-center gap-2.5 min-w-0">
+                    <span id="native-current-time" class="text-[11px] font-mono text-white/75">0:00</span>
+                    <input type="range" id="native-progress-bar" min="0" max="100" value="0" step="0.1"
+                           oninput="seekNativeAudio(this.value)"
+                           class="w-full accent-amber-400 cursor-pointer">
+                    <span id="native-duration-time" class="text-[11px] font-mono text-white/75">0:00</span>
+                </div>
+                <button type="button" onclick="clearCustomMusic()" class="liquid-btn px-2.5 py-1.5 rounded-xl text-xs text-rose-200">
+                    ✕
+                </button>
+                <audio id="native-audio-element" preload="metadata"></audio>
+            </div>
+
+            <div id="embed-audio-wrapper" class="hidden relative bg-black/30 border border-white/15 rounded-2xl overflow-hidden">
+                <div class="flex items-center justify-between px-3.5 py-2 border-b border-white/10 text-xs text-white/80">
+                    <span id="embed-source-label" class="font-semibold">🎵 Lecteur externe</span>
+                    <button type="button" onclick="clearCustomMusic()" class="liquid-btn px-2.5 py-1 rounded-lg text-xs text-rose-200">
+                        Fermer
+                    </button>
+                </div>
+                <div id="embed-iframe-container" class="w-full"></div>
+            </div>
+        </section>
+
+        <!-- Section Mode Anniversaire -->
+        <section class="liquid-glass-panel rounded-3xl p-4 sm:p-5 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-xl">
+                        🎂
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold">Mode Anniversaire</h2>
+                        <p class="text-xs text-white/70">Activez-le uniquement pour vous ou gérez les cadeaux d'un proche</p>
+                    </div>
+                </div>
+
+                <button type="button" id="toggle-bday-btn" onclick="toggleBirthdayMode()"
+                        class="liquid-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 self-start sm:self-auto">
+                    <span id="bday-toggle-dot" class="w-2.5 h-2.5 rounded-full bg-white/40 transition-all"></span>
+                    <span id="bday-toggle-label">Activer le mode Anniversaire</span>
+                </button>
+            </div>
+
+            <div id="birthday-panel" class="hidden mt-5 pt-5 border-t border-white/15">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                    <button type="button" id="bday-mode-me-btn" onclick="setBirthdayTarget('me')"
+                            class="liquid-btn liquid-btn-active p-3.5 rounded-2xl text-left flex items-center gap-3">
+                        <span class="text-2xl">👑</span>
+                        <div class="font-bold text-sm sm:text-base">Que pour moi</div>
+                    </button>
+
+                    <button type="button" id="bday-mode-other-btn" onclick="setBirthdayTarget('other')"
+                            class="liquid-btn p-3.5 rounded-2xl text-left flex items-center gap-3">
+                        <span class="text-2xl">🎁</span>
+                        <div class="font-bold text-sm sm:text-base">Pour quelqu'un d'autre</div>
+                    </button>
+                </div>
+
+                <!-- Onglet Que pour moi -->
+                <div id="bday-me-view" class="bg-white/5 border border-white/15 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label for="my-bday-date" class="text-xs sm:text-sm font-semibold text-white/85">
+                            📅 Date de mon anniversaire :
+                        </label>
+                        <input type="date" id="my-bday-date" onchange="updateMyBirthdayDate(this.value)"
+                               class="liquid-input px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+                        <span id="bday-countdown-badge" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-200">
+                            ✨ Choisissez votre date
+                        </span>
+                    </div>
+
+                    <button type="button" onclick="shareCurrentList()"
+                            class="liquid-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2">
+                        <span>📤</span>
+                        <span>Partager ma liste</span>
+                    </button>
+                </div>
+
+                <!-- Onglet Pour quelqu'un d'autre -->
+                <div id="bday-other-view" class="hidden bg-white/5 border border-white/15 rounded-2xl p-4 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 flex-wrap" id="recipients-pills"></div>
+
+                        <form onsubmit="addRecipient(event)" class="flex items-center gap-2">
+                            <input type="text" id="new-recipient-name" placeholder="Prénom du proche..." maxlength="24"
+                                   class="liquid-input px-3 py-2 rounded-xl text-xs sm:text-sm w-40 sm:w-44">
+                            <button type="submit" class="liquid-btn px-3.5 py-2 rounded-xl text-xs font-bold">
+                                + Proche
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-white/10 text-xs text-white/75">
+                        <button type="button" onclick="toggleHidePrices()" id="hide-prices-btn"
+                                class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                            <span>👁️</span>
+                            <span id="hide-prices-label">Masquer les prix</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Formulaire d'ajout de souhait / cadeau -->
+        <section class="liquid-glass-panel rounded-3xl p-5 sm:p-6 mb-7">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="form-section-title" class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+                    <span>✨ Ajouter un souhait à ma liste</span>
+                </h2>
+            </div>
+
+            <form id="add-gift-form" onsubmit="handleAddGift(event)" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                    <div class="md:col-span-5">
+                        <label class="block text-xs font-semibold text-white/80 mb-1.5">Nom de l'objet ou du cadeau *</label>
+                        <input type="text" id="gift-name" required placeholder="Ex: Casque audio Sony, Parfum, Livre..."
+                               class="liquid-input w-full px-4 py-3 rounded-2xl text-sm">
+                    </div>
+
+                    <div class="md:col-span-4">
+                        <label class="block text-xs font-semibold text-white/80 mb-1.5">Lien vers l'article (URL)</label>
+                        <input type="url" id="gift-url" placeholder="https://www.exemple.fr/produit"
+                               class="liquid-input w-full px-4 py-3 rounded-2xl text-sm">
+                    </div>
+
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-semibold text-white/80 mb-1.5">Prix estimé (€)</label>
+                        <input type="number" id="gift-price" min="0" step="0.01" placeholder="Ex: 89.90"
+                               class="liquid-input w-full px-4 py-3 rounded-2xl text-sm">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+                    <div class="md:col-span-5">
+                        <label class="block text-xs font-semibold text-white/80 mb-1.5">Catégorie ou précision (taille, couleur...)</label>
+                        <div class="flex gap-2">
+                            <select id="gift-category" class="liquid-input px-3 py-3 rounded-2xl text-sm bg-slate-900/60">
+                                <option value="Tech">🎧 Tech</option>
+                                <option value="Mode">👟 Mode</option>
+                                <option value="Maison">🕯️ Maison</option>
+                                <option value="Loisirs">🎮 Loisirs</option>
+                                <option value="Beauté">✨ Beauté</option>
+                                <option value="Autre">🎁 Autre</option>
+                            </select>
+                            <input type="text" id="gift-note" placeholder="Couleur noire, taille M..."
+                                   class="liquid-input w-full px-3.5 py-3 rounded-2xl text-sm">
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-4">
+                        <label class="block text-xs font-semibold text-white/80 mb-1.5">
+                            Niveau d'envie : <span id="selected-stars-label" class="text-amber-300 font-bold">5 étoiles — Indispensable !</span>
+                        </label>
+                        <div class="liquid-input px-3 py-2 rounded-2xl flex items-center justify-between">
+                            <div id="form-star-picker" class="flex items-center gap-1" role="radiogroup" aria-label="Choisir entre 1 et 5 étoiles"></div>
+                            <span id="form-star-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-300/30">
+                                5/5
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-3">
+                        <button type="submit"
+                                class="liquid-btn liquid-btn-primary w-full py-3.5 px-5 rounded-2xl text-sm flex items-center justify-center gap-2">
+                            <span>＋ Ajouter le cadeau</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- En-tête de la liste -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 px-1">
+            <div class="flex items-center gap-2.5">
+                <h3 id="list-heading" class="text-lg sm:text-xl font-extrabold">
+                    🏆 Vos envies classées par priorité
+                </h3>
+                <span id="gifts-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/15 border border-white/25">
+                    0
+                </span>
+            </div>
+        </div>
+
+        <!-- Liste des cadeaux -->
+        <div id="gifts-list-container" class="space-y-4"></div>
+
+    </div>
+
+    <!-- Conteneur de notifications -->
+    <div id="toast-container"></div>
+
+    <script>
+        /* =====================================================================
+           ÉTAT & PERSISTANCE LOCALSTORAGE
+           ===================================================================== */
+        const STORAGE_KEY = 'wishflow_app_state_v2';
+
+        const DEFAULT_GIFTS = [
+            {
+                id: 'g-1',
+                owner: 'me',
+                name: 'Casque à réduction de bruit Sony WH-1000XM5',
+                url: 'https://www.sony.fr',
+                price: 329.00,
+                category: 'Tech',
+                note: 'Couleur Argent Platine',
+                stars: 5,
+                acquired: false,
+                createdAt: Date.now() - 50000
+            },
+            {
+                id: 'g-2',
+                owner: 'me',
+                name: 'Machine à café expresso broyeur',
+                url: 'https://www.delonghi.com/fr-fr',
+                price: 449.00,
+                category: 'Maison',
+                note: 'Pour les matins d’hiver',
+                stars: 4,
+                acquired: false,
+                createdAt: Date.now() - 40000
+            },
+            {
+                id: 'g-3',
+                owner: 'me',
+                name: 'Coffret roman illustré & carnet cuir',
+                url: 'https://www.fnac.com',
+                price: 45.00,
+                category: 'Loisirs',
+                note: 'Édition collector',
+                stars: 3,
+                acquired: false,
+                createdAt: Date.now() - 30000
+            },
+            {
+                id: 'g-4',
+                owner: 'Maman',
+                name: 'Foulard en soie motif floral',
+                url: 'https://www.galerieslafayette.com',
+                price: 95.00,
+                category: 'Mode',
+                note: 'Tons pastel ou crème',
+                stars: 5,
+                acquired: false,
+                createdAt: Date.now() - 20000
+            },
+            {
+                id: 'g-5',
+                owner: 'Lucas',
+                name: 'Manette DualSense Edge',
+                url: 'https://direct.playstation.com',
+                price: 219.99,
+                category: 'Tech',
+                note: 'Pour son anniversaire',
+                stars: 4,
+                acquired: true,
+                createdAt: Date.now() - 10000
+            }
+        ];
+
+        let state = {
+            theme: 'noel',
+            birthdayActive: false,
+            birthdayTarget: 'me',
+            myBirthdayDate: '',
+            recipients: ['Maman', 'Lucas', 'Chloé'],
+            activeRecipient: 'Maman',
+            hidePrices: false,
+            selectedFormStars: 5,
+            gifts: []
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...state, ...parsed };
+                    if (!Array.isArray(state.gifts) || state.gifts.length === 0) {
+                        state.gifts = [...DEFAULT_GIFTS];
+                    }
+                    if (!Array.isArray(state.recipients) || state.recipients.length === 0) {
+                        state.recipients = ['Maman', 'Lucas', 'Chloé'];
+                    }
+                } else {
+                    state.gifts = [...DEFAULT_GIFTS];
+                }
+            } catch (e) {
+                state.gifts = [...DEFAULT_GIFTS];
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                // Ignorer si le stockage est indisponible
+            }
+        }
+
+        /* =====================================================================
+           EFFET GOUTTE D'EAU iOS SUR LES BOUTONS LIQUID GLASS
+           ===================================================================== */
+        function triggerLiquidDroplet(element, event) {
+            if (!element) return;
+            const rect = element.getBoundingClientRect();
+            let x = rect.width / 2;
+            let y = rect.height / 2;
+
+            if (event && (event.clientX || (event.touches && event.touches[0]))) {
+                const clientX = event.clientX || event.touches[0].clientX;
+                const clientY = event.clientY || event.touches[0].clientY;
+                x = clientX - rect.left;
+                y = clientY - rect.top;
+            }
+
+            const size = Math.max(rect.width, rect.height) * 1.15;
+
+            const ripple = document.createElement('span');
+            ripple.className = 'water-droplet-ripple';
+            ripple.style.width = `${size}px`;
+            ripple.style.height = `${size}px`;
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+
+            const core = document.createElement('span');
+            core.className = 'water-droplet-core';
+            core.style.left = `${x}px`;
+            core.style.top = `${y}px`;
+
+            element.appendChild(ripple);
+            element.appendChild(core);
+
+            setTimeout(() => {
+                ripple.remove();
+                core.remove();
+            }, 780);
+        }
+
+        document.addEventListener('pointerdown', (e) => {
+            const btn = e.target.closest('.liquid-btn');
+            if (btn) {
+                triggerLiquidDroplet(btn, e);
+            }
+        });
+
+        /* =====================================================================
+           ÉCRAN D'INTRODUCTION STYLE NETFLIX
+           ===================================================================== */
+        let splashDismissed = false;
+
+        function hideSplashScreen() {
+            if (splashDismissed) return;
+            splashDismissed = true;
+            const splash = document.getElementById('netflix-splash');
+            if (!splash) return;
+            splash.classList.add('splash-hidden');
+            setTimeout(() => {
+                splash.style.display = 'none';
+            }, 800);
+        }
+
+        function startSplashSequence() {
+            splashDismissed = false;
+            const splash = document.getElementById('netflix-splash');
+            if (!splash) return;
+            splash.classList.remove('splash-hidden');
+            splash.style.display = 'flex';
+
+            setTimeout(hideSplashScreen, 2500);
+            setTimeout(hideSplashScreen, 3300);
+        }
+
+        /* =====================================================================
+           THÈMES SAISONNIERS & PARTICULES (SANS TOAST)
+           ===================================================================== */
+        const SEASON_META = {
+            noel: { particle: 'snow' },
+            printemps: { particle: 'petal' },
+            ete: { particle: 'sun' },
+            automne: { particle: 'leaf' }
+        };
+
+        function setSeasonTheme(themeKey) {
+            if (!SEASON_META[themeKey]) return;
+            state.theme = themeKey;
+            document.body.setAttribute('data-theme', themeKey);
+
+            document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+                btn.classList.toggle('liquid-btn-active', btn.getAttribute('data-theme-btn') === themeKey);
+            });
+
+            initSeasonParticles();
+            saveState();
+        }
+
+        const canvas = document.getElementById('season-canvas');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        let particles = [];
+
+        function resizeSeasonCanvas() {
+            if (!canvas) return;
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function initSeasonParticles() {
+            if (!canvas) return;
+            resizeSeasonCanvas();
+            const count = window.innerWidth < 640 ? 26 : 45;
+            particles = [];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 5 + 2.5,
+                    speedY: Math.random() * 0.9 + 0.35,
+                    speedX: (Math.random() - 0.5) * 0.7,
+                    angle: Math.random() * Math.PI * 2,
+                    spin: (Math.random() - 0.5) * 0.03,
+                    opacity: Math.random() * 0.55 + 0.2
+                });
+            }
+        }
+
+        function animateSeasonCanvas() {
+            if (!ctx || !canvas) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const mode = SEASON_META[state.theme]?.particle || 'snow';
+
+            particles.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX + Math.sin(p.angle) * 0.35;
+                p.angle += p.spin;
+
+                if (p.y > canvas.height + 15) {
+                    p.y = -15;
+                    p.x = Math.random() * canvas.width;
+                }
+                if (p.x > canvas.width + 15) p.x = -15;
+                if (p.x < -15) p.x = canvas.width + 15;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle);
+                ctx.globalAlpha = p.opacity;
+
+                if (mode === 'snow') {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (mode === 'petal') {
+                    ctx.fillStyle = '#fbcfe8';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.size * 1.1, p.size * 0.55, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (mode === 'sun') {
+                    ctx.fillStyle = '#fde68a';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size * 0.85, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (mode === 'leaf') {
+                    ctx.fillStyle = '#fdba74';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.size * 1.25, p.size * 0.5, 0.4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            });
+
+            requestAnimationFrame(animateSeasonCanvas);
+        }
+
+        window.addEventListener('resize', resizeSeasonCanvas);
+
+        /* =====================================================================
+           MUSIQUE DE NOËL (WEB AUDIO API) & LECTEUR DE LIEN AUDIO
+           ===================================================================== */
+        const CHRISTMAS_TRACKS = {
+            jingle: {
+                tempo: 155,
+                notes: [
+                    ['E5', 1], ['E5', 1], ['E5', 2],
+                    ['E5', 1], ['E5', 1], ['E5', 2],
+                    ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', 0.5], ['E5', 4],
+                    ['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', 0.5],
+                    ['F5', 1], ['E5', 1], ['E5', 1], ['E5', 0.5], ['E5', 0.5],
+                    ['E5', 1], ['D5', 1], ['D5', 1], ['E5', 1], ['D5', 2], ['G5', 2],
+                    ['E5', 1], ['E5', 1], ['E5', 2],
+                    ['E5', 1], ['E5', 1], ['E5', 2],
+                    ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', 0.5], ['E5', 4],
+                    ['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', 0.5],
+                    ['F5', 1], ['E5', 1], ['E5', 1], ['E5', 0.5], ['E5', 0.5],
+                    ['G5', 1], ['G5', 1], ['F5', 1], ['D5', 1], ['C5', 4]
+                ]
+            },
+            silent: {
+                tempo: 88,
+                notes: [
+                    ['G4', 1.5], ['A4', 0.5], ['G4', 1], ['E4', 3],
+                    ['G4', 1.5], ['A4', 0.5], ['G4', 1], ['E4', 3],
+                    ['D5', 2], ['D5', 1], ['B4', 3],
+                    ['C5', 2], ['C5', 1], ['G4', 3],
+                    ['A4', 2], ['A4', 1], ['C5', 1.5], ['B4', 0.5], ['A4', 1],
+                    ['G4', 1.5], ['A4', 0.5], ['G4', 1], ['E4', 3],
+                    ['D5', 2], ['D5', 1], ['F5', 1.5], ['D5', 0.5], ['B4', 1],
+                    ['C5', 3], ['E5', 3],
+                    ['C5', 1.5], ['G4', 0.5], ['E4', 1], ['G4', 1.5], ['F4', 0.5], ['D4', 1], ['C4', 4]
+                ]
+            }
+        };
+
+        const NOTE_FREQS = {
+            'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'G4': 392.00, 'A4': 440.00, 'B4': 493.88,
+            'C5': 523.25, 'D5': 587.33, 'E5': 659.25, 'F5': 698.46, 'G5': 783.99
+        };
+
+        let xmasAudioCtx = null;
+        let xmasMasterGain = null;
+        let xmasIsPlaying = false;
+        let xmasCurrentTrack = 'jingle';
+        let xmasNoteIndex = 0;
+        let xmasTimerId = null;
+
+        function ensureChristmasAudioContext() {
+            if (!xmasAudioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                xmasAudioCtx = new AudioCtx();
+                xmasMasterGain = xmasAudioCtx.createGain();
+                const slider = document.getElementById('xmas-volume-slider');
+                xmasMasterGain.gain.value = (slider ? Number(slider.value) : 55) / 100 * 0.28;
+                xmasMasterGain.connect(xmasAudioCtx.destination);
+            }
+            if (xmasAudioCtx.state === 'suspended') {
+                xmasAudioCtx.resume();
+            }
+        }
+
+        function playBellTone(freq, durationSec) {
+            if (!xmasAudioCtx || !xmasMasterGain || !freq) return;
+            const now = xmasAudioCtx.currentTime;
+
+            const osc1 = xmasAudioCtx.createOscillator();
+            const osc2 = xmasAudioCtx.createOscillator();
+            const noteGain = xmasAudioCtx.createGain();
+
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(freq, now);
+
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(freq * 2, now);
+
+            const overtoneGain = xmasAudioCtx.createGain();
+            overtoneGain.gain.setValueAtTime(0.18, now);
+
+            noteGain.gain.setValueAtTime(0.001, now);
+            noteGain.gain.exponentialRampToValueAtTime(0.85, now + 0.025);
+            noteGain.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(durationSec * 1.35, 0.35));
+
+            osc1.connect(noteGain);
+            osc2.connect(overtoneGain);
+            overtoneGain.connect(noteGain);
+            noteGain.connect(xmasMasterGain);
+
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + durationSec * 1.45);
+            osc2.stop(now + durationSec * 1.45);
+        }
+
+        function scheduleNextChristmasNote() {
+            if (!xmasIsPlaying) return;
+            const track = CHRISTMAS_TRACKS[xmasCurrentTrack] || CHRISTMAS_TRACKS.jingle;
+            const [noteName, beats] = track.notes[xmasNoteIndex % track.notes.length];
+            const beatDurationSec = 60 / track.tempo;
+            const noteDurationSec = beats * beatDurationSec;
+
+            playBellTone(NOTE_FREQS[noteName], noteDurationSec);
+            xmasNoteIndex = (xmasNoteIndex + 1) % track.notes.length;
+
+            xmasTimerId = setTimeout(scheduleNextChristmasNote, noteDurationSec * 1000);
+        }
+
+        function toggleChristmasMusic() {
+            if (xmasIsPlaying) {
+                stopChristmasMusic();
+            } else {
+                const nativeAudio = document.getElementById('native-audio-element');
+                if (nativeAudio && !nativeAudio.paused) nativeAudio.pause();
+
+                ensureChristmasAudioContext();
+                xmasIsPlaying = true;
+                updateChristmasMusicUI();
+                scheduleNextChristmasNote();
+            }
+        }
+
+        function stopChristmasMusic() {
+            xmasIsPlaying = false;
+            if (xmasTimerId) {
+                clearTimeout(xmasTimerId);
+                xmasTimerId = null;
+            }
+            updateChristmasMusicUI();
+        }
+
+        function selectChristmasTrack(trackKey) {
+            if (!CHRISTMAS_TRACKS[trackKey]) return;
+            xmasCurrentTrack = trackKey;
+            xmasNoteIndex = 0;
+
+            document.querySelectorAll('[data-xmas-track]').forEach(btn => {
+                btn.classList.toggle('liquid-btn-active', btn.getAttribute('data-xmas-track') === trackKey);
+            });
+
+            if (xmasIsPlaying) {
+                if (xmasTimerId) clearTimeout(xmasTimerId);
+                scheduleNextChristmasNote();
+            } else {
+                toggleChristmasMusic();
+            }
+        }
+
+        function updateChristmasVolume(val) {
+            if (xmasMasterGain && xmasAudioCtx) {
+                xmasMasterGain.gain.setTargetAtTime((Number(val) / 100) * 0.28, xmasAudioCtx.currentTime, 0.03);
+            }
+        }
+
+        function updateChristmasMusicUI() {
+            const btn = document.getElementById('xmas-music-btn');
+            const icon = document.getElementById('xmas-music-icon');
+            const drawerBtn = document.getElementById('xmas-drawer-play-btn');
+
+            if (btn) btn.classList.toggle('liquid-btn-active', xmasIsPlaying);
+            if (icon) icon.textContent = xmasIsPlaying ? '🎶' : '🔔';
+            if (drawerBtn) drawerBtn.textContent = xmasIsPlaying ? '⏸ Pause' : '▶ Lecture';
+        }
+
+        function toggleMusicPlayerDrawer() {
+            const drawer = document.getElementById('music-player-drawer');
+            const btn = document.getElementById('music-link-toggle-btn');
+            if (!drawer) return;
+            const isHidden = drawer.classList.toggle('hidden');
+            if (btn) btn.classList.toggle('liquid-btn-active', !isHidden);
+        }
+
+        function formatAudioTime(seconds) {
+            if (!isFinite(seconds) || seconds < 0) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        function loadCustomMusicLink(event) {
+            event.preventDefault();
+            const input = document.getElementById('custom-music-url');
+            const rawUrl = input.value.trim();
+            if (!rawUrl) return;
+
+            stopChristmasMusic();
+
+            const nativeWrap = document.getElementById('native-audio-wrapper');
+            const embedWrap = document.getElementById('embed-audio-wrapper');
+            const embedContainer = document.getElementById('embed-iframe-container');
+            const embedLabel = document.getElementById('embed-source-label');
+            const audioEl = document.getElementById('native-audio-element');
+
+            nativeWrap.classList.add('hidden');
+            embedWrap.classList.add('hidden');
+            embedContainer.innerHTML = '';
+            audioEl.pause();
+
+            let parsedUrl;
+            try {
+                parsedUrl = new URL(rawUrl);
+            } catch (err) {
+                showToast('Lien audio invalide', '⚠️');
+                return;
+            }
+
+            const host = parsedUrl.hostname.toLowerCase();
+
+            if (host.includes('youtube.com') || host.includes('youtu.be')) {
+                let videoId = '';
+                if (host.includes('youtu.be')) {
+                    videoId = parsedUrl.pathname.replace('/', '').split('/')[0];
+                } else {
+                    videoId = parsedUrl.searchParams.get('v') || '';
+                }
+
+                if (videoId) {
+                    embedLabel.textContent = '▶️ Lecteur YouTube';
+                    embedContainer.innerHTML = `
+                        <iframe class="w-full h-44 sm:h-52 border-0"
+                            src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1"
+                            allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+                    embedWrap.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            if (host.includes('spotify.com')) {
+                const embedPath = parsedUrl.pathname.startsWith('/embed')
+                    ? parsedUrl.pathname
+                    : `/embed${parsedUrl.pathname}`;
+                embedLabel.textContent = '🟢 Lecteur Spotify';
+                embedContainer.innerHTML = `
+                    <iframe class="w-full h-20 border-0"
+                        src="https://open.spotify.com${embedPath}"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+                embedWrap.classList.remove('hidden');
+                return;
+            }
+
+            if (host.includes('soundcloud.com')) {
+                embedLabel.textContent = '🟠 Lecteur SoundCloud';
+                embedContainer.innerHTML = `
+                    <iframe class="w-full h-28 border-0" scrolling="no"
+                        src="https://w.soundcloud.com/player/?url=${encodeURIComponent(rawUrl)}&auto_play=true&visual=false"></iframe>`;
+                embedWrap.classList.remove('hidden');
+                return;
+            }
+
+            audioEl.src = rawUrl;
+            nativeWrap.classList.remove('hidden');
+            audioEl.play().then(() => {
+                document.getElementById('native-play-pause-btn').textContent = '⏸ Pause';
+            }).catch(() => {
+                document.getElementById('native-play-pause-btn').textContent = '▶ Lecture';
+            });
+        }
+
+        function toggleNativeAudio() {
+            const audioEl = document.getElementById('native-audio-element');
+            const btn = document.getElementById('native-play-pause-btn');
+            if (!audioEl || !audioEl.src) return;
+
+            if (audioEl.paused) {
+                stopChristmasMusic();
+                audioEl.play().then(() => {
+                    btn.textContent = '⏸ Pause';
+                }).catch(() => {
+                    showToast('Impossible de lire ce flux audio', '⚠️');
+                });
+            } else {
+                audioEl.pause();
+                btn.textContent = '▶ Lecture';
+            }
+        }
+
+        function seekNativeAudio(percent) {
+            const audioEl = document.getElementById('native-audio-element');
+            if (audioEl && isFinite(audioEl.duration)) {
+                audioEl.currentTime = (Number(percent) / 100) * audioEl.duration;
+            }
+        }
+
+        function clearCustomMusic() {
+            const audioEl = document.getElementById('native-audio-element');
+            if (audioEl) {
+                audioEl.pause();
+                audioEl.removeAttribute('src');
+            }
+            document.getElementById('native-audio-wrapper').classList.add('hidden');
+            document.getElementById('embed-audio-wrapper').classList.add('hidden');
+            document.getElementById('embed-iframe-container').innerHTML = '';
+            document.getElementById('custom-music-url').value = '';
+        }
+
+        function initNativeAudioListeners() {
+            const audioEl = document.getElementById('native-audio-element');
+            if (!audioEl) return;
+
+            audioEl.addEventListener('timeupdate', () => {
+                const bar = document.getElementById('native-progress-bar');
+                const cur = document.getElementById('native-current-time');
+                if (cur) cur.textContent = formatAudioTime(audioEl.currentTime);
+                if (bar && isFinite(audioEl.duration) && audioEl.duration > 0) {
+                    bar.value = (audioEl.currentTime / audioEl.duration) * 100;
+                }
+            });
+
+            audioEl.addEventListener('loadedmetadata', () => {
+                const dur = document.getElementById('native-duration-time');
+                if (dur) dur.textContent = formatAudioTime(audioEl.duration);
+            });
+
+            audioEl.addEventListener('ended', () => {
+                const btn = document.getElementById('native-play-pause-btn');
+                if (btn) btn.textContent = '▶ Lecture';
+            });
+        }
+
+        /* =====================================================================
+           MODE ANNIVERSAIRE (SANS TOAST D'ACTIVATION/DÉSACTIVATION)
+           ===================================================================== */
+        function toggleBirthdayMode() {
+            state.birthdayActive = !state.birthdayActive;
+            saveState();
+            renderBirthdayUI();
+            renderGiftsList();
+        }
+
+        function setBirthdayTarget(target) {
+            state.birthdayTarget = target;
+            saveState();
+            renderBirthdayUI();
+            renderGiftsList();
+        }
+
+        function updateMyBirthdayDate(dateStr) {
+            state.myBirthdayDate = dateStr;
+            saveState();
+            renderBirthdayCountdown();
+        }
+
+        function renderBirthdayCountdown() {
+            const badge = document.getElementById('bday-countdown-badge');
+            if (!badge) return;
+
+            if (!state.myBirthdayDate) {
+                badge.textContent = '✨ Choisissez votre date';
+                return;
+            }
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const parts = state.myBirthdayDate.split('-');
+            if (parts.length !== 3) return;
+
+            const month = parseInt(parts[1], 10) - 1;
+            const day = parseInt(parts[2], 10);
+
+            let nextBday = new Date(today.getFullYear(), month, day);
+            if (nextBday < today) {
+                nextBday = new Date(today.getFullYear() + 1, month, day);
+            }
+
+            const diffDays = Math.round((nextBday - today) / (1000 * 60 * 60 * 24));
+            if (diffDays === 0) {
+                badge.textContent = "🎉 C'est aujourd'hui ! Joyeux Anniversaire !";
+            } else if (diffDays === 1) {
+                badge.textContent = '⏳ Demain ! J-1';
+            } else {
+                badge.textContent = `⏳ Dans ${diffDays} jours`;
+            }
+        }
+
+        function addRecipient(event) {
+            event.preventDefault();
+            const input = document.getElementById('new-recipient-name');
+            const name = input.value.trim();
+            if (!name) return;
+
+            if (!state.recipients.some(r => r.toLowerCase() === name.toLowerCase())) {
+                state.recipients.push(name);
+            }
+            state.activeRecipient = name;
+            input.value = '';
+            saveState();
+            renderBirthdayUI();
+            renderGiftsList();
+        }
+
+        function selectRecipient(name) {
+            state.activeRecipient = name;
+            saveState();
+            renderBirthdayUI();
+            renderGiftsList();
+        }
+
+        function toggleHidePrices() {
+            state.hidePrices = !state.hidePrices;
+            saveState();
+            renderBirthdayUI();
+            renderGiftsList();
+        }
+
+        function renderBirthdayUI() {
+            const panel = document.getElementById('birthday-panel');
+            const toggleBtn = document.getElementById('toggle-bday-btn');
+            const toggleDot = document.getElementById('bday-toggle-dot');
+            const toggleLabel = document.getElementById('bday-toggle-label');
+
+            if (state.birthdayActive) {
+                panel.classList.remove('hidden');
+                toggleBtn.classList.add('liquid-btn-active');
+                toggleDot.classList.remove('bg-white/40');
+                toggleDot.classList.add('bg-amber-300', 'shadow-[0_0_10px_#fbbf24]');
+                toggleLabel.textContent = 'Désactiver';
+            } else {
+                panel.classList.add('hidden');
+                toggleBtn.classList.remove('liquid-btn-active');
+                toggleDot.classList.add('bg-white/40');
+                toggleDot.classList.remove('bg-amber-300', 'shadow-[0_0_10px_#fbbf24]');
+                toggleLabel.textContent = 'Activer le mode Anniversaire';
+            }
+
+            const btnMe = document.getElementById('bday-mode-me-btn');
+            const btnOther = document.getElementById('bday-mode-other-btn');
+            const viewMe = document.getElementById('bday-me-view');
+            const viewOther = document.getElementById('bday-other-view');
+
+            if (state.birthdayTarget === 'me') {
+                btnMe.classList.add('liquid-btn-active');
+                btnOther.classList.remove('liquid-btn-active');
+                viewMe.classList.remove('hidden');
+                viewOther.classList.add('hidden');
+            } else {
+                btnOther.classList.add('liquid-btn-active');
+                btnMe.classList.remove('liquid-btn-active');
+                viewOther.classList.remove('hidden');
+                viewMe.classList.add('hidden');
+            }
+
+            const dateInput = document.getElementById('my-bday-date');
+            if (dateInput && state.myBirthdayDate) {
+                dateInput.value = state.myBirthdayDate;
+            }
+            renderBirthdayCountdown();
+
+            const pillsContainer = document.getElementById('recipients-pills');
+            if (pillsContainer) {
+                pillsContainer.innerHTML = state.recipients.map(person => {
+                    const isActive = person === state.activeRecipient;
+                    return `
+                        <button type="button" onclick="selectRecipient('${escapeHtml(person)}')"
+                                class="liquid-btn ${isActive ? 'liquid-btn-active' : ''} px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                            <span>👤</span>
+                            <span>${escapeHtml(person)}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const hidePricesLabel = document.getElementById('hide-prices-label');
+            if (hidePricesLabel) {
+                hidePricesLabel.textContent = state.hidePrices ? 'Afficher les prix' : 'Masquer les prix';
+            }
+
+            const formTitle = document.getElementById('form-section-title');
+            const listHeading = document.getElementById('list-heading');
+            if (state.birthdayActive && state.birthdayTarget === 'other') {
+                formTitle.innerHTML = `<span>🎁 Ajouter une idée cadeau pour <span class="text-amber-300">${escapeHtml(state.activeRecipient)}</span></span>`;
+                listHeading.innerHTML = `🏆 Cadeaux pour <span class="text-amber-300">${escapeHtml(state.activeRecipient)}</span>`;
+            } else if (state.birthdayActive && state.birthdayTarget === 'me') {
+                formTitle.innerHTML = `<span>🎂 Ajouter un souhait pour mon anniversaire</span>`;
+                listHeading.innerHTML = `🏆 Ma liste d'anniversaire par priorité`;
+            } else {
+                formTitle.innerHTML = `<span>✨ Ajouter un souhait à ma liste</span>`;
+                listHeading.innerHTML = `🏆 Vos envies classées par priorité`;
+            }
+        }
+
+        /* =====================================================================
+           ÉTOILES (1 À 5) & TRI AUTOMATIQUE (SANS TOAST AU CHANGEMENT D'ÉTOILES)
+           ===================================================================== */
+        const STAR_DESCRIPTIONS = {
+            1: '1 étoile — Petit bonus sympa',
+            2: '2 étoiles — Pourquoi pas',
+            3: '3 étoiles — Ça me ferait plaisir',
+            4: '4 étoiles — J’en ai très envie !',
+            5: '5 étoiles — Indispensable !'
+        };
+
+        function setFormStars(count) {
+            state.selectedFormStars = count;
+            renderFormStarPicker();
+        }
+
+        function renderFormStarPicker() {
+            const container = document.getElementById('form-star-picker');
+            const label = document.getElementById('selected-stars-label');
+            const badge = document.getElementById('form-star-badge');
+            if (!container) return;
+
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                const active = i <= state.selectedFormStars;
+                html += `
+                    <button type="button" onclick="setFormStars(${i})"
+                            aria-label="${i} étoile${i > 1 ? 's' : ''}"
+                            class="star-btn p-1 focus:outline-none">
+                        <svg class="w-6 h-6 sm:w-7 sm:h-7 ${active ? 'text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.75)]' : 'text-white/25'}"
+                             viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    </button>
+                `;
+            }
+            container.innerHTML = html;
+            if (label) label.textContent = STAR_DESCRIPTIONS[state.selectedFormStars] || '';
+            if (badge) badge.textContent = `${state.selectedFormStars}/5`;
+        }
+
+        function getCurrentOwnerKey() {
+            if (state.birthdayActive && state.birthdayTarget === 'other') {
+                return state.activeRecipient;
+            }
+            return 'me';
+        }
+
+        function handleAddGift(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('gift-name');
+            const urlInput = document.getElementById('gift-url');
+            const priceInput = document.getElementById('gift-price');
+            const categoryInput = document.getElementById('gift-category');
+            const noteInput = document.getElementById('gift-note');
+
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            let url = urlInput.value.trim();
+            if (url && !/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            const priceVal = parseFloat(priceInput.value);
+
+            const newGift = {
+                id: 'g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                owner: getCurrentOwnerKey(),
+                name: name,
+                url: url,
+                price: isNaN(priceVal) ? null : priceVal,
+                category: categoryInput.value,
+                note: noteInput.value.trim(),
+                stars: state.selectedFormStars,
+                acquired: false,
+                createdAt: Date.now()
+            };
+
+            state.gifts.push(newGift);
+            saveState();
+
+            nameInput.value = '';
+            urlInput.value = '';
+            priceInput.value = '';
+            noteInput.value = '';
+            setFormStars(5);
+
+            renderGiftsList();
+        }
+
+        function updateGiftStars(giftId, newStars) {
+            const gift = state.gifts.find(g => g.id === giftId);
+            if (!gift) return;
+            gift.stars = newStars;
+            saveState();
+            renderGiftsList();
+        }
+
+        function toggleGiftAcquired(giftId) {
+            const gift = state.gifts.find(g => g.id === giftId);
+            if (!gift) return;
+            gift.acquired = !gift.acquired;
+            saveState();
+            renderGiftsList();
+        }
+
+        function deleteGift(giftId) {
+            state.gifts = state.gifts.filter(g => g.id !== giftId);
+            saveState();
+            renderGiftsList();
+        }
+
+        function getCategoryEmoji(cat) {
+            const map = {
+                Tech: '🎧',
+                Mode: '👟',
+                Maison: '🕯️',
+                Loisirs: '🎮',
+                Beauté: '✨',
+                Autre: '🎁'
+            };
+            return map[cat] || '🎁';
+        }
+
+        function extractDomain(url) {
+            if (!url) return '';
+            try {
+                const u = new URL(url);
+                return u.hostname.replace(/^www\./, '');
+            } catch (e) {
+                return 'Lien externe';
+            }
+        }
+
+        function renderGiftsList() {
+            const container = document.getElementById('gifts-list-container');
+            const countBadge = document.getElementById('gifts-count-badge');
+            if (!container) return;
+
+            const currentOwner = getCurrentOwnerKey();
+            const isOtherMode = state.birthdayActive && state.birthdayTarget === 'other';
+
+            const filteredGifts = state.gifts
+                .filter(g => g.owner === currentOwner)
+                .sort((a, b) => {
+                    if (b.stars !== a.stars) return b.stars - a.stars;
+                    return b.createdAt - a.createdAt;
+                });
+
+            if (countBadge) countBadge.textContent = filteredGifts.length;
+
+            if (filteredGifts.length === 0) {
+                container.innerHTML = `
+                    <div class="liquid-glass-panel rounded-3xl p-8 sm:p-10 text-center">
+                        <div class="text-4xl mb-3">✨</div>
+                        <h4 class="text-base sm:text-lg font-bold mb-1">Aucun souhait dans cette liste</h4>
+                        <p class="text-xs sm:text-sm text-white/70 max-w-md mx-auto">
+                            Ajoutez un lien ou une idée cadeau ci-dessus et attribuez-lui de 1 à 5 étoiles pour définir sa priorité.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredGifts.map((gift, index) => {
+                const isTop = index === 0;
+                const domain = extractDomain(gift.url);
+                const showPrice = gift.price !== null && !(isOtherMode && state.hidePrices);
+
+                let starsHtml = '';
+                for (let s = 1; s <= 5; s++) {
+                    const active = s <= gift.stars;
+                    starsHtml += `
+                        <button type="button" onclick="updateGiftStars('${gift.id}', ${s})"
+                                title="Noter ${s} étoile${s > 1 ? 's' : ''}"
+                                class="star-btn p-0.5 focus:outline-none">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6 ${active ? 'text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.7)]' : 'text-white/25'}"
+                                 viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                            </svg>
+                        </button>
+                    `;
+                }
+
+                return `
+                    <article class="gift-card liquid-glass-panel ${isTop ? 'top-priority' : ''} ${gift.acquired && isOtherMode ? 'opacity-70' : ''} rounded-3xl p-4 sm:p-5">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex items-start gap-3.5 min-w-0">
+                                <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/25 flex items-center justify-center text-2xl shrink-0">
+                                    ${getCategoryEmoji(gift.category)}
+                                </div>
+
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                                        ${isTop ? `
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400/25 border border-amber-300/60 text-amber-200">
+                                                👑 #1 Coup de cœur
+                                            </span>
+                                        ` : `
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-white/75">
+                                                #${index + 1}
+                                            </span>
+                                        `}
+
+                                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/85">
+                                            ${escapeHtml(gift.category)}
+                                        </span>
+
+                                        ${showPrice ? `
+                                            <span class="text-xs font-extrabold text-emerald-300 bg-emerald-400/15 border border-emerald-300/30 px-2.5 py-0.5 rounded-full">
+                                                ${gift.price.toFixed(2)} €
+                                            </span>
+                                        ` : ''}
+
+                                        ${isOtherMode && gift.acquired ? `
+                                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-300/50 text-emerald-200">
+                                                ✓ Acheté
+                                            </span>
+                                        ` : ''}
+                                    </div>
+
+                                    <h4 class="text-base sm:text-lg font-extrabold leading-snug ${gift.acquired && isOtherMode ? 'line-through text-white/65' : ''}">
+                                        ${escapeHtml(gift.name)}
+                                    </h4>
+
+                                    ${gift.note ? `
+                                        <p class="text-xs sm:text-sm text-white/70 mt-0.5">${escapeHtml(gift.note)}</p>
+                                    ` : ''}
+
+                                    ${gift.url ? `
+                                        <div class="mt-2.5">
+                                            <a href="${escapeHtml(gift.url)}" target="_blank" rel="noopener noreferrer"
+                                               class="liquid-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white">
+                                                <span>🔗</span>
+                                                <span>Voir sur ${escapeHtml(domain)}</span>
+                                                <span class="text-white/60">↗</span>
+                                            </a>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between md:justify-end gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-white/10 shrink-0">
+                                <div class="flex items-center gap-0.5 bg-black/20 px-2.5 py-1.5 rounded-2xl border border-white/15"
+                                     aria-label="Priorité en étoiles">
+                                    ${starsHtml}
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    ${isOtherMode ? `
+                                        <button type="button" onclick="toggleGiftAcquired('${gift.id}')"
+                                                class="liquid-btn ${gift.acquired ? 'liquid-btn-active' : ''} px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                                            <span>${gift.acquired ? '✅' : '⬜'}</span>
+                                            <span>${gift.acquired ? 'Acheté' : 'Marquer acheté'}</span>
+                                        </button>
+                                    ` : ''}
+
+                                    <button type="button" onclick="deleteGift('${gift.id}')"
+                                            title="Supprimer ce souhait"
+                                            class="liquid-btn p-2.5 rounded-xl text-xs text-rose-200 hover:text-white">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        /* =====================================================================
+           PARTAGE & UTILITAIRES
+           ===================================================================== */
+        function shareCurrentList() {
+            const currentOwner = getCurrentOwnerKey();
+            const items = state.gifts
+                .filter(g => g.owner === currentOwner)
+                .sort((a, b) => b.stars - a.stars);
+
+            const lines = items.map((item, idx) => {
+                const starsStr = '★'.repeat(item.stars) + '☆'.repeat(5 - item.stars);
+                return `${idx + 1}. ${item.name} [${starsStr}]${item.url ? ' - ' + item.url : ''}`;
+            });
+
+            const shareText = `🎁 Ma liste WishFlow :\n\n${lines.join('\n')}`;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = shareText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Liste copiée dans le presse-papiers !', '📋');
+            } catch (e) {
+                showToast('Impossible de copier la liste', '⚠️');
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        function showToast(message, icon = '✨') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const pill = document.createElement('div');
+            pill.className = 'toast-pill liquid-glass-panel px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-xl';
+            pill.innerHTML = `<span>${icon}</span><span>${escapeHtml(message)}</span>`;
+            container.appendChild(pill);
+
+            setTimeout(() => {
+                pill.style.opacity = '0';
+                pill.style.transform = 'translateY(10px)';
+                pill.style.transition = 'all 0.3s ease';
+                setTimeout(() => pill.remove(), 320);
+            }, 2400);
+        }
+
+        function escapeHtml(str) {
+            if (typeof str !== 'string') return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        /* =====================================================================
+           INITIALISATION
+           ===================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            setSeasonTheme(state.theme);
+            renderFormStarPicker();
+            renderBirthdayUI();
+            renderGiftsList();
+            initNativeAudioListeners();
+            animateSeasonCanvas();
+            startSplashSequence();
+        });
+    </script>
+</body>
+</html>
