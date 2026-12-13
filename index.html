@@ -464,6 +464,14 @@
             animation: modalPopIn 0.38s var(--spring-easing) forwards;
         }
 
+        .eq-bar {
+            width: 3px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #fde68a 0%, #fbbf24 55%, #f59e0b 100%);
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+            transition: height 0.08s ease-out, opacity 0.2s ease;
+        }
+
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 999px; }
@@ -478,19 +486,10 @@
 
         <div class="netflix-logo-container">
             <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl flex items-center justify-center mb-5 relative"
-                 style="background: linear-gradient(145deg, rgba(229,9,20,0.22), rgba(255,255,255,0.06)); border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 20px 50px rgba(229,9,20,0.45);">
-                <svg class="w-16 h-16 sm:w-20 sm:h-20 netflix-letter-ribbon" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <linearGradient id="netflixRibGrad" x1="10" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#FF3B30"/>
-                            <stop offset="50%" stop-color="#E50914"/>
-                            <stop offset="100%" stop-color="#FBBF24"/>
-                        </linearGradient>
-                    </defs>
-                    <path d="M40 24C34 14 22 14 22 21C22 26 32 26 40 24Z" stroke="url(#netflixRibGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M40 24C46 14 58 14 58 21C58 26 48 26 40 24Z" stroke="url(#netflixRibGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M16 32L26 62L40 42L54 62L64 32" stroke="url(#netflixRibGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M40 7L41.8 11.2L46 13L41.8 14.8L40 19L38.2 14.8L34 13L38.2 11.2L40 7Z" fill="#FBBF24"/>
+                 style="background: #1a090d; border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 20px 50px rgba(229,9,20,0.45);">
+                <svg class="w-16 h-16 sm:w-20 sm:h-20 netflix-letter-ribbon" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="90" cy="90" r="64" fill="#e50914"/>
+                    <path d="M90 48l12.5 25.5 28 4-20.2 19.7 4.8 27.8L90 116l-25.1 13 4.8-27.8L49.5 77.5l28-4L90 48z" fill="#fbbf24"/>
                 </svg>
             </div>
 
@@ -535,17 +534,23 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 <div class="flex items-center gap-1.5 p-1 rounded-2xl bg-black/20 border border-white/15 flex-wrap">
-                    <!-- Bouton cloche seule pour la musique de Noël -->
-                    <button type="button" id="xmas-music-btn" onclick="toggleChristmasMusic()"
-                            title="Musique de Noël (Vive le vent / Douce Nuit)"
-                            class="liquid-btn px-3 py-2 rounded-xl text-sm font-semibold flex items-center justify-center">
-                        <span id="xmas-music-icon">🔔</span>
-                    </button>
-                    <!-- Bouton casque lecteur de lien musical -->
-                    <button type="button" id="music-link-toggle-btn" onclick="toggleMusicPlayerDrawer()"
-                            title="Lecteur de lien musical"
-                            class="liquid-btn px-3 py-2 rounded-xl text-sm font-semibold flex items-center justify-center">
-                        <span>🎧</span>
+                    <!-- Bouton logo son pour ouvrir/fermer les musiques de Noël + mini barres égaliseur -->
+                    <button type="button" id="xmas-music-btn" onclick="toggleMusicDrawer()"
+                            title="Musiques de Noël"
+                            aria-expanded="false"
+                            aria-controls="music-player-drawer"
+                            class="liquid-btn px-3 py-2 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5">
+                        <svg id="xmas-sound-svg" class="w-4 h-4 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        </svg>
+                        <span id="header-eq-bars" class="hidden items-end gap-0.5 h-3.5" aria-hidden="true">
+                            <span class="eq-bar header-eq-bar" style="height: 4px;"></span>
+                            <span class="eq-bar header-eq-bar" style="height: 8px;"></span>
+                            <span class="eq-bar header-eq-bar" style="height: 5px;"></span>
+                            <span class="eq-bar header-eq-bar" style="height: 7px;"></span>
+                        </span>
                     </button>
                     <!-- Bouton Paramètres (engrenage) -->
                     <button type="button" id="settings-toggle-btn" onclick="openSettingsModal()"
@@ -574,26 +579,55 @@
             </div>
         </header>
 
-        <!-- Tiroir Musique de Noël & Lecteur de lien musical -->
+        <!-- Panneau Musiques de Noël intégrées (ouvert via le bouton son) -->
         <section id="music-player-drawer" class="hidden liquid-glass-panel rounded-3xl p-4 sm:p-5 mb-6 space-y-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-sm sm:text-base font-extrabold text-amber-200">Musiques de Noël</h2>
+                            <span id="xmas-now-playing-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/80">
+                                Vive le vent
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-white/65">Choisissez une mélodie ci-dessous pour lancer l'animation sonore</p>
+                    </div>
+                </div>
+
+                <!-- Spectre audio temps réel + contrôles Lecture / Stop / Volume -->
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="text-xs font-bold uppercase tracking-wider text-amber-300/90 flex items-center gap-1.5">
-                        <span>🎶</span><span>Noël :</span>
-                    </span>
-                    <button type="button" onclick="selectChristmasTrack('jingle')" data-xmas-track="jingle"
-                            class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-xs font-semibold">
-                        🔔 Vive le vent
-                    </button>
-                    <button type="button" onclick="selectChristmasTrack('silent')" data-xmas-track="silent"
-                            class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-semibold">
-                        ✨ Douce Nuit
-                    </button>
+                    <div id="drawer-visualizer" class="flex items-end gap-1 h-8 px-3 py-1.5 rounded-2xl bg-black/30 border border-white/15" aria-label="Visualiseur audio">
+                        <span class="eq-bar drawer-eq-bar" style="height: 5px;"></span>
+                        <span class="eq-bar drawer-eq-bar" style="height: 8px;"></span>
+                        <span class="eq-bar drawer-eq-bar" style="height: 6px;"></span>
+                        <span class="eq-bar drawer-eq-bar" style="height: 11px;"></span>
+                        <span class="eq-bar drawer-eq-bar" style="height: 7px;"></span>
+                        <span class="eq-bar drawer-eq-bar" style="height: 12px;"></span>
+                        <span class="eq-bar drawer-eq-bar" style="height: 6px;"></span>
+                        <span class="eq-bar drawer-eq-bar" style="height: 9px;"></span>
+                        <span class="eq-bar drawer-eq-bar" style="height: 5px;"></span>
+                        <span class="eq-bar drawer-eq-bar" style="height: 8px;"></span>
+                    </div>
+
                     <button type="button" id="xmas-drawer-play-btn" onclick="toggleChristmasMusic()"
-                            class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold">
+                            class="liquid-btn liquid-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold">
                         ▶ Lecture
                     </button>
-                    <div class="flex items-center gap-1.5 bg-black/20 px-2.5 py-1.5 rounded-xl border border-white/15">
+
+                    <button type="button" id="xmas-drawer-stop-btn" onclick="stopChristmasMusic()"
+                            title="Arrêter la musique"
+                            class="liquid-btn px-3 py-2 rounded-xl text-xs font-bold text-white/85">
+                        ⏹ Stop
+                    </button>
+
+                    <div class="flex items-center gap-1.5 bg-black/25 px-2.5 py-1.5 rounded-xl border border-white/15">
                         <span class="text-xs">🔉</span>
                         <input type="range" id="xmas-volume-slider" min="0" max="100" value="55"
                                oninput="updateChristmasVolume(this.value)"
@@ -601,43 +635,55 @@
                                class="w-16 sm:w-20 accent-amber-400 cursor-pointer">
                     </div>
                 </div>
-
-                <form onsubmit="loadCustomMusicLink(event)" class="flex flex-1 max-w-xl items-center gap-2">
-                    <input type="url" id="custom-music-url"
-                           placeholder="Coller un lien musique (YouTube, Spotify, SoundCloud, MP3...)"
-                           class="liquid-input w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm">
-                    <button type="submit" class="liquid-btn liquid-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">
-                        Charger
-                    </button>
-                </form>
             </div>
 
-            <div id="native-audio-wrapper" class="hidden bg-black/25 border border-white/15 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
-                <button type="button" id="native-play-pause-btn" onclick="toggleNativeAudio()"
-                        class="liquid-btn px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">
-                    ▶ Lecture
+            <!-- Liste des 5 musiques de Noël -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                <button type="button" onclick="selectChristmasTrack('jingle')" data-xmas-track="jingle"
+                        class="liquid-btn liquid-btn-active px-3 py-2.5 rounded-2xl text-xs font-semibold flex items-center justify-between gap-2 text-left">
+                    <span class="truncate">🔔 Vive le vent</span>
+                    <span class="track-mini-bars hidden items-end gap-0.5 h-3.5 shrink-0">
+                        <span class="eq-bar track-eq-bar" style="height: 4px;"></span>
+                        <span class="eq-bar track-eq-bar" style="height: 9px;"></span>
+                        <span class="eq-bar track-eq-bar" style="height: 6px;"></span>
+                    </span>
                 </button>
-                <div class="flex-1 flex items-center gap-2.5 min-w-0">
-                    <span id="native-current-time" class="text-[11px] font-mono text-white/75">0:00</span>
-                    <input type="range" id="native-progress-bar" min="0" max="100" value="0" step="0.1"
-                           oninput="seekNativeAudio(this.value)"
-                           class="w-full accent-amber-400 cursor-pointer">
-                    <span id="native-duration-time" class="text-[11px] font-mono text-white/75">0:00</span>
-                </div>
-                <button type="button" onclick="clearCustomMusic()" class="liquid-btn px-2.5 py-1.5 rounded-xl text-xs text-rose-200">
-                    ✕
+                <button type="button" onclick="selectChristmasTrack('silent')" data-xmas-track="silent"
+                        class="liquid-btn px-3 py-2.5 rounded-2xl text-xs font-semibold flex items-center justify-between gap-2 text-left">
+                    <span class="truncate">✨ Douce Nuit</span>
+                    <span class="track-mini-bars hidden items-end gap-0.5 h-3.5 shrink-0">
+                        <span class="eq-bar track-eq-bar" style="height: 4px;"></span>
+                        <span class="eq-bar track-eq-bar" style="height: 9px;"></span>
+                        <span class="eq-bar track-eq-bar" style="height: 6px;"></span>
+                    </span>
                 </button>
-                <audio id="native-audio-element" preload="metadata"></audio>
-            </div>
-
-            <div id="embed-audio-wrapper" class="hidden relative bg-black/30 border border-white/15 rounded-2xl overflow-hidden">
-                <div class="flex items-center justify-between px-3.5 py-2 border-b border-white/10 text-xs text-white/80">
-                    <span id="embed-source-label" class="font-semibold">🎵 Lecteur externe</span>
-                    <button type="button" onclick="clearCustomMusic()" class="liquid-btn px-2.5 py-1 rounded-lg text-xs text-rose-200">
-                        Fermer
-                    </button>
-                </div>
-                <div id="embed-iframe-container" class="w-full"></div>
+                <button type="button" onclick="selectChristmasTrack('tannenbaum')" data-xmas-track="tannenbaum"
+                        class="liquid-btn px-3 py-2.5 rounded-2xl text-xs font-semibold flex items-center justify-between gap-2 text-left">
+                    <span class="truncate">🎄 Mon beau sapin</span>
+                    <span class="track-mini-bars hidden items-end gap-0.5 h-3.5 shrink-0">
+                        <span class="eq-bar track-eq-bar" style="height: 4px;"></span>
+                        <span class="eq-bar track-eq-bar" style="height: 9px;"></span>
+                        <span class="eq-bar track-eq-bar" style="height: 6px;"></span>
+                    </span>
+                </button>
+                <button type="button" onclick="selectChristmasTrack('wewish')" data-xmas-track="wewish"
+                        class="liquid-btn px-3 py-2.5 rounded-2xl text-xs font-semibold flex items-center justify-between gap-2 text-left">
+                    <span class="truncate">🎁 We Wish You a Merry Christmas</span>
+                    <span class="track-mini-bars hidden items-end gap-0.5 h-3.5 shrink-0">
+                        <span class="eq-bar track-eq-bar" style="height: 4px;"></span>
+                        <span class="eq-bar track-eq-bar" style="height: 9px;"></span>
+                        <span class="eq-bar track-eq-bar" style="height: 6px;"></span>
+                    </span>
+                </button>
+                <button type="button" onclick="selectChristmasTrack('deck')" data-xmas-track="deck"
+                        class="liquid-btn px-3 py-2.5 rounded-2xl text-xs font-semibold flex items-center justify-between gap-2 text-left">
+                    <span class="truncate">❄️ Deck the Halls</span>
+                    <span class="track-mini-bars hidden items-end gap-0.5 h-3.5 shrink-0">
+                        <span class="eq-bar track-eq-bar" style="height: 4px;"></span>
+                        <span class="eq-bar track-eq-bar" style="height: 9px;"></span>
+                        <span class="eq-bar track-eq-bar" style="height: 6px;"></span>
+                    </span>
+                </button>
             </div>
         </section>
 
@@ -978,80 +1024,17 @@
 
     <script>
         /* =====================================================================
-           ÉTAT & PERSISTANCE LOCALSTORAGE
+           ÉTAT GLOBAL, LOCALISATION, PERSISTANCE & THÈMES SAISONNIERS
            ===================================================================== */
-        const STORAGE_KEY = 'wishflow_app_state_v2';
+        const STORAGE_KEY = 'wishflow_state_v1';
 
-        const DEFAULT_GIFTS = [
-            {
-                id: 'g-1',
-                owner: 'me',
-                name: 'Casque à réduction de bruit Sony WH-1000XM5',
-                url: 'https://www.sony.fr',
-                price: 329.00,
-                category: 'Tech',
-                note: 'Couleur Argent Platine',
-                stars: 5,
-                acquired: false,
-                createdAt: Date.now() - 50000
-            },
-            {
-                id: 'g-2',
-                owner: 'me',
-                name: 'Machine à café expresso broyeur',
-                url: 'https://www.delonghi.com/fr-fr',
-                price: 449.00,
-                category: 'Maison',
-                note: 'Pour les matins d’hiver',
-                stars: 4,
-                acquired: false,
-                createdAt: Date.now() - 40000
-            },
-            {
-                id: 'g-3',
-                owner: 'me',
-                name: 'Coffret roman illustré & carnet cuir',
-                url: 'https://www.fnac.com',
-                price: 45.00,
-                category: 'Loisirs',
-                note: 'Édition collector',
-                stars: 3,
-                acquired: false,
-                createdAt: Date.now() - 30000
-            },
-            {
-                id: 'g-4',
-                owner: 'Maman',
-                name: 'Foulard en soie motif floral',
-                url: 'https://www.galerieslafayette.com',
-                price: 95.00,
-                category: 'Mode',
-                note: 'Tons pastel ou crème',
-                stars: 5,
-                acquired: false,
-                createdAt: Date.now() - 20000
-            },
-            {
-                id: 'g-5',
-                owner: 'Lucas',
-                name: 'Manette DualSense Edge',
-                url: 'https://direct.playstation.com',
-                price: 219.99,
-                category: 'Tech',
-                note: 'Pour son anniversaire',
-                stars: 4,
-                acquired: true,
-                createdAt: Date.now() - 10000
-            }
-        ];
-
-        let state = {
+        const DEFAULT_STATE = {
             theme: 'noel',
             language: 'fr',
             birthdayActive: false,
             birthdayTarget: 'me',
             myBirthdayDate: '',
-            recipients: ['Maman', 'Lucas', 'Chloé'],
+            recipients: ['Maman', 'Papa'],
             activeRecipient: 'Maman',
             hidePrices: false,
             selectedFormStars: 5,
@@ -1059,114 +1042,152 @@
             scheduledNotifications: []
         };
 
-        const LANGUAGE_LOCALE = {
-            fr: 'fr-FR',
-            en: 'en-US',
-            es: 'es-ES',
-            de: 'de-DE',
-            it: 'it-IT'
-        };
+        let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        let pendingNotificationGift = null;
+        let pendingAlarmRepeatMode = 'once';
+        let activeRingingAlarm = null;
+        let ringingSoundIntervalId = null;
 
         const I18N = {
             fr: {
+                locale: 'fr-FR',
                 settingsTitle: 'Paramètres',
                 settingsSubtitle: 'Langue des notifications & rappels planifiés',
-                languageLabel: '🌍 Langue de l\'application et des notifications',
-                languageHint: 'Les notifications incluront toutes les infos de l\'objet (nom, étoiles, jour, date, heure et rappel d\'achat).',
+                langLabel: "🌍 Langue de l'application et des notifications",
+                langHint: "Les notifications incluront toutes les infos de l'objet (nom, étoiles, jour, date, heure et rappel d'achat).",
                 scheduledTitle: '⏰ Notifications planifiées',
                 clearAll: 'Tout supprimer',
                 close: 'Fermer',
                 noScheduled: 'Aucune notification planifiée pour le moment.',
-                deleteOne: 'Supprimer',
-                deletedOneToast: 'Notification planifiée supprimée',
-                deletedAllToast: 'Toutes les notifications planifiées ont été supprimées',
-                notifSentToast: (name) => `Notification envoyée : « ${name} »`,
-                notifScheduledToast: (label) => `Planifiée : ${label}`,
-                notifTitle: (name) => `WishFlow • Rappel cadeau : ${name}`,
-                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) =>
-                    `À acheter / Idée cadeau : ${name} (${stars}/5 ★)${priceText ? ' • ' + priceText : ''}${scheduleLabel ? ' • ' + scheduleLabel : ''}${ownerText ? ' • ' + ownerText : ''}${note ? ' • ' + note : ''}`,
                 myListLabel: 'Ma liste',
-                otherListLabel: (owner) => `Liste de ${owner}`
+                otherListLabel: (name) => `Pour ${name}`,
+                notifTitle: (name) => `WishFlow • Rappel achat : ${name}`,
+                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) => {
+                    const parts = [
+                        `Pensez à acheter : ${name} (${stars}/5 ★)`,
+                        ownerText ? `Liste : ${ownerText}` : '',
+                        priceText ? `Prix : ${priceText}` : '',
+                        note ? `Note : ${note}` : '',
+                        scheduleLabel ? `Prévu : ${scheduleLabel}` : ''
+                    ].filter(Boolean);
+                    return parts.join(' • ');
+                },
+                notifSentToast: (name) => `Notification envoyée : ${name}`,
+                notifScheduledToast: (label) => `Rappel programmé : ${label}`,
+                deletedOneToast: 'Notification supprimée',
+                clearedAllToast: 'Toutes les notifications ont été supprimées'
             },
             en: {
+                locale: 'en-US',
                 settingsTitle: 'Settings',
                 settingsSubtitle: 'Notification language & scheduled reminders',
-                languageLabel: '🌍 App & notification language',
-                languageHint: 'Notifications will include full item details (name, stars, day, date, time, and buy reminder).',
+                langLabel: '🌍 App and notification language',
+                langHint: 'Notifications will include full item details (name, stars, day, date, time, and purchase reminder).',
                 scheduledTitle: '⏰ Scheduled notifications',
-                clearAll: 'Delete all',
+                clearAll: 'Clear all',
                 close: 'Close',
-                noScheduled: 'No scheduled notifications right now.',
-                deleteOne: 'Delete',
-                deletedOneToast: 'Scheduled notification deleted',
-                deletedAllToast: 'All scheduled notifications deleted',
-                notifSentToast: (name) => `Notification sent: "${name}"`,
-                notifScheduledToast: (label) => `Scheduled: ${label}`,
-                notifTitle: (name) => `WishFlow • Gift reminder: ${name}`,
-                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) =>
-                    `To buy / Gift idea: ${name} (${stars}/5 ★)${priceText ? ' • ' + priceText : ''}${scheduleLabel ? ' • ' + scheduleLabel : ''}${ownerText ? ' • ' + ownerText : ''}${note ? ' • ' + note : ''}`,
+                noScheduled: 'No scheduled notifications at the moment.',
                 myListLabel: 'My list',
-                otherListLabel: (owner) => `${owner}'s list`
+                otherListLabel: (name) => `For ${name}`,
+                notifTitle: (name) => `WishFlow • Buy reminder: ${name}`,
+                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) => {
+                    const parts = [
+                        `Remember to buy: ${name} (${stars}/5 ★)`,
+                        ownerText ? `List: ${ownerText}` : '',
+                        priceText ? `Price: ${priceText}` : '',
+                        note ? `Note: ${note}` : '',
+                        scheduleLabel ? `Scheduled: ${scheduleLabel}` : ''
+                    ].filter(Boolean);
+                    return parts.join(' • ');
+                },
+                notifSentToast: (name) => `Notification sent: ${name}`,
+                notifScheduledToast: (label) => `Reminder scheduled: ${label}`,
+                deletedOneToast: 'Notification removed',
+                clearedAllToast: 'All scheduled notifications cleared'
             },
             es: {
+                locale: 'es-ES',
                 settingsTitle: 'Ajustes',
                 settingsSubtitle: 'Idioma de notificaciones y recordatorios programados',
-                languageLabel: '🌍 Idioma de la aplicación y notificaciones',
-                languageHint: 'Las notificaciones incluirán todos los datos del regalo (nombre, estrellas, día, fecha, hora y recordatorio de compra).',
+                langLabel: '🌍 Idioma de la aplicación y notificaciones',
+                langHint: 'Las notificaciones incluirán toda la información del regalo (nombre, estrellas, día, fecha y hora).',
                 scheduledTitle: '⏰ Notificaciones programadas',
-                clearAll: 'Borrar todo',
+                clearAll: 'Eliminar todo',
                 close: 'Cerrar',
                 noScheduled: 'No hay notificaciones programadas por ahora.',
-                deleteOne: 'Eliminar',
-                deletedOneToast: 'Notificación programada eliminada',
-                deletedAllToast: 'Todas las notificaciones programadas fueron eliminadas',
-                notifSentToast: (name) => `Notificación enviada: «${name}»`,
-                notifScheduledToast: (label) => `Programada: ${label}`,
-                notifTitle: (name) => `WishFlow • Recordatorio de regalo: ${name}`,
-                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) =>
-                    `Por comprar / Idea de regalo: ${name} (${stars}/5 ★)${priceText ? ' • ' + priceText : ''}${scheduleLabel ? ' • ' + scheduleLabel : ''}${ownerText ? ' • ' + ownerText : ''}${note ? ' • ' + note : ''}`,
                 myListLabel: 'Mi lista',
-                otherListLabel: (owner) => `Lista de ${owner}`
+                otherListLabel: (name) => `Para ${name}`,
+                notifTitle: (name) => `WishFlow • Recordatorio: ${name}`,
+                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) => {
+                    const parts = [
+                        `Recuerda comprar: ${name} (${stars}/5 ★)`,
+                        ownerText ? `Lista: ${ownerText}` : '',
+                        priceText ? `Precio: ${priceText}` : '',
+                        note ? `Nota: ${note}` : '',
+                        scheduleLabel ? `Programado: ${scheduleLabel}` : ''
+                    ].filter(Boolean);
+                    return parts.join(' • ');
+                },
+                notifSentToast: (name) => `Notificación enviada: ${name}`,
+                notifScheduledToast: (label) => `Recordatorio programado: ${label}`,
+                deletedOneToast: 'Notificación eliminada',
+                clearedAllToast: 'Todas las notificaciones eliminadas'
             },
             de: {
+                locale: 'de-DE',
                 settingsTitle: 'Einstellungen',
                 settingsSubtitle: 'Benachrichtigungssprache & geplante Erinnerungen',
-                languageLabel: '🌍 App- & Benachrichtigungssprache',
-                languageHint: 'Benachrichtigungen enthalten alle Infos zum Geschenk (Name, Sterne, Tag, Datum, Uhrzeit und Kauferinnerung).',
+                langLabel: '🌍 Sprache für App und Benachrichtigungen',
+                langHint: 'Benachrichtigungen enthalten alle Geschenkdetails (Name, Sterne, Tag, Datum und Uhrzeit).',
                 scheduledTitle: '⏰ Geplante Benachrichtigungen',
                 clearAll: 'Alle löschen',
                 close: 'Schließen',
                 noScheduled: 'Derzeit keine geplanten Benachrichtigungen.',
-                deleteOne: 'Löschen',
-                deletedOneToast: 'Geplante Benachrichtigung gelöscht',
-                deletedAllToast: 'Alle geplanten Benachrichtigungen gelöscht',
-                notifSentToast: (name) => `Benachrichtigung gesendet: „${name}“`,
-                notifScheduledToast: (label) => `Geplant: ${label}`,
-                notifTitle: (name) => `WishFlow • Geschenkerinnerung: ${name}`,
-                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) =>
-                    `Zum Kaufen / Geschenkidee: ${name} (${stars}/5 ★)${priceText ? ' • ' + priceText : ''}${scheduleLabel ? ' • ' + scheduleLabel : ''}${ownerText ? ' • ' + ownerText : ''}${note ? ' • ' + note : ''}`,
                 myListLabel: 'Meine Liste',
-                otherListLabel: (owner) => `Liste von ${owner}`
+                otherListLabel: (name) => `Für ${name}`,
+                notifTitle: (name) => `WishFlow • Kauferinnerung: ${name}`,
+                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) => {
+                    const parts = [
+                        `Einkaufserinnerung: ${name} (${stars}/5 ★)`,
+                        ownerText ? `Liste: ${ownerText}` : '',
+                        priceText ? `Preis: ${priceText}` : '',
+                        note ? `Notiz: ${note}` : '',
+                        scheduleLabel ? `Geplant: ${scheduleLabel}` : ''
+                    ].filter(Boolean);
+                    return parts.join(' • ');
+                },
+                notifSentToast: (name) => `Benachrichtigung gesendet: ${name}`,
+                notifScheduledToast: (label) => `Erinnerung geplant: ${label}`,
+                deletedOneToast: 'Benachrichtigung gelöscht',
+                clearedAllToast: 'Alle Benachrichtigungen gelöscht'
             },
             it: {
+                locale: 'it-IT',
                 settingsTitle: 'Impostazioni',
                 settingsSubtitle: 'Lingua notifiche e promemoria programmati',
-                languageLabel: '🌍 Lingua dell\'app e delle notifiche',
-                languageHint: 'Le notifiche includeranno tutti i dettagli del regalo (nome, stelle, giorno, data, ora e promemoria d\'acquisto).',
+                langLabel: "🌍 Lingua dell'app e delle notifiche",
+                langHint: "Le notifiche includeranno tutti i dettagli dell'oggetto (nome, stelle, giorno, data e ora).",
                 scheduledTitle: '⏰ Notifiche programmate',
                 clearAll: 'Elimina tutto',
                 close: 'Chiudi',
                 noScheduled: 'Nessuna notifica programmata al momento.',
-                deleteOne: 'Elimina',
-                deletedOneToast: 'Notifica programmata eliminata',
-                deletedAllToast: 'Tutte le notifiche programmate sono state eliminate',
-                notifSentToast: (name) => `Notifica inviata: «${name}»`,
-                notifScheduledToast: (label) => `Programmata: ${label}`,
-                notifTitle: (name) => `WishFlow • Promemoria regalo: ${name}`,
-                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) =>
-                    `Da comprare / Idea regalo: ${name} (${stars}/5 ★)${priceText ? ' • ' + priceText : ''}${scheduleLabel ? ' • ' + scheduleLabel : ''}${ownerText ? ' • ' + ownerText : ''}${note ? ' • ' + note : ''}`,
                 myListLabel: 'La mia lista',
-                otherListLabel: (owner) => `Lista di ${owner}`
+                otherListLabel: (name) => `Per ${name}`,
+                notifTitle: (name) => `WishFlow • Promemoria acquisto: ${name}`,
+                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) => {
+                    const parts = [
+                        `Ricorda di acquistare: ${name} (${stars}/5 ★)`,
+                        ownerText ? `Lista: ${ownerText}` : '',
+                        priceText ? `Prezzo: ${priceText}` : '',
+                        note ? `Nota: ${note}` : '',
+                        scheduleLabel ? `Previsto: ${scheduleLabel}` : ''
+                    ].filter(Boolean);
+                    return parts.join(' • ');
+                },
+                notifSentToast: (name) => `Notifica inviata: ${name}`,
+                notifScheduledToast: (label) => `Promemoria programmato: ${label}`,
+                deletedOneToast: 'Notifica eliminata',
+                clearedAllToast: 'Tutte le notifiche sono state eliminate'
             }
         };
 
@@ -1175,31 +1196,34 @@
         }
 
         function getLocale() {
-            return LANGUAGE_LOCALE[state.language] || 'fr-FR';
+            return getLangStrings().locale || 'fr-FR';
         }
 
-        function applyLanguageUI() {
-            const t = getLangStrings();
-            const langSelect = document.getElementById('app-language-select');
-            if (langSelect) langSelect.value = state.language || 'fr';
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+                    if (!Array.isArray(state.gifts)) state.gifts = [];
+                    if (!Array.isArray(state.recipients) || state.recipients.length === 0) {
+                        state.recipients = ['Maman', 'Papa'];
+                    }
+                    if (!Array.isArray(state.scheduledNotifications)) {
+                        state.scheduledNotifications = [];
+                    }
+                }
+            } catch (e) {
+                state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            }
+        }
 
-            const mapText = {
-                'settings-modal-title': t.settingsTitle,
-                'settings-modal-subtitle': t.settingsSubtitle,
-                'settings-language-label': t.languageLabel,
-                'settings-language-hint': t.languageHint,
-                'settings-scheduled-title': t.scheduledTitle,
-                'clear-all-scheduled-label': t.clearAll,
-                'settings-close-btn': t.close
-            };
-
-            Object.keys(mapText).forEach((id) => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = mapText[id];
-            });
-
-            updateNotifDayPreview();
-            renderScheduledNotificationsList();
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                // Ignorer si le stockage local est plein ou bloqué
+            }
         }
 
         function setAppLanguage(lang) {
@@ -1207,68 +1231,77 @@
             state.language = lang;
             saveState();
             applyLanguageUI();
+            renderScheduledNotificationsList();
         }
 
+        function applyLanguageUI() {
+            const t = getLangStrings();
+            const select = document.getElementById('app-language-select');
+            if (select) select.value = state.language || 'fr';
+
+            const titleEl = document.getElementById('settings-modal-title');
+            const subEl = document.getElementById('settings-modal-subtitle');
+            const langLabel = document.getElementById('settings-language-label');
+            const langHint = document.getElementById('settings-language-hint');
+            const schedTitle = document.getElementById('settings-scheduled-title');
+            const clearLabel = document.getElementById('clear-all-scheduled-label');
+            const closeBtn = document.getElementById('settings-close-btn');
+
+            if (titleEl) titleEl.textContent = t.settingsTitle;
+            if (subEl) subEl.textContent = t.settingsSubtitle;
+            if (langLabel) langLabel.textContent = t.langLabel;
+            if (langHint) langHint.textContent = t.langHint;
+            if (schedTitle) schedTitle.textContent = t.scheduledTitle;
+            if (clearLabel) clearLabel.textContent = t.clearAll;
+            if (closeBtn) closeBtn.textContent = t.close;
+        }
+
+        /* =====================================================================
+           PARAMÈTRES & GESTION DES NOTIFICATIONS / ALARMES PLANIFIÉES
+           ===================================================================== */
         function openSettingsModal() {
             applyLanguageUI();
+            renderScheduledNotificationsList();
             const modal = document.getElementById('settings-modal');
-            const btn = document.getElementById('settings-toggle-btn');
             if (modal) modal.classList.remove('hidden');
-            if (btn) btn.classList.add('liquid-btn-active');
         }
 
         function closeSettingsModal() {
             const modal = document.getElementById('settings-modal');
-            const btn = document.getElementById('settings-toggle-btn');
             if (modal) modal.classList.add('hidden');
-            if (btn) btn.classList.remove('liquid-btn-active');
         }
 
         function renderScheduledNotificationsList() {
             const listEl = document.getElementById('scheduled-notifications-list');
             const countEl = document.getElementById('settings-scheduled-count');
-            const clearAllBtn = document.getElementById('clear-all-scheduled-btn');
-            if (!listEl) return;
-
-            if (!Array.isArray(state.scheduledNotifications)) {
-                state.scheduledNotifications = [];
-            }
-
-            if (countEl) countEl.textContent = state.scheduledNotifications.length;
-            if (clearAllBtn) {
-                clearAllBtn.disabled = state.scheduledNotifications.length === 0;
-                clearAllBtn.classList.toggle('opacity-50', state.scheduledNotifications.length === 0);
-            }
-
+            const clearBtn = document.getElementById('clear-all-scheduled-btn');
             const t = getLangStrings();
+            const items = Array.isArray(state.scheduledNotifications) ? state.scheduledNotifications : [];
 
-            if (state.scheduledNotifications.length === 0) {
-                listEl.innerHTML = `
-                    <div class="text-xs text-white/65 bg-black/20 border border-white/10 rounded-xl p-3 text-center">
-                        ${escapeHtml(t.noScheduled)}
-                    </div>
-                `;
+            if (countEl) countEl.textContent = items.length;
+            if (clearBtn) clearBtn.classList.toggle('opacity-50', items.length === 0);
+
+            if (!listEl) return;
+            if (items.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-white/60 text-center py-4">${escapeHtml(t.noScheduled)}</p>`;
                 return;
             }
 
-            const sorted = [...state.scheduledNotifications].sort((a, b) => a.targetTimestamp - b.targetTimestamp);
-            listEl.innerHTML = sorted.map((item) => {
+            listEl.innerHTML = items.map(item => {
                 const giftName = item.gift && item.gift.name ? item.gift.name : 'Cadeau';
-                const giftStars = item.gift && item.gift.stars ? item.gift.stars : 5;
-                const whenLabel = item.scheduleLabel || new Date(item.targetTimestamp).toLocaleString(getLocale());
+                const modeBadge = item.repeatMode === 'loop' ? '🔁 En boucle' : '1️⃣ Une fois';
                 return `
-                    <div class="flex items-center justify-between gap-3 bg-black/25 border border-white/15 rounded-2xl px-3.5 py-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-xs sm:text-sm font-bold text-white truncate">
-                                🎁 ${escapeHtml(giftName)} <span class="text-amber-300 font-semibold">(${giftStars}/5 ★)</span>
-                            </div>
-                            <div class="text-[11px] text-amber-200/85 truncate mt-0.5">
-                                🗓️ ${escapeHtml(whenLabel)}
+                    <div class="flex items-center justify-between gap-3 bg-black/25 border border-white/15 rounded-2xl p-3">
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(giftName)}</div>
+                            <div class="text-[11px] text-amber-200/90 mt-0.5 truncate">
+                                ${escapeHtml(item.scheduleLabel || '')} • ${modeBadge}
                             </div>
                         </div>
                         <button type="button" onclick="deleteScheduledNotification('${escapeHtml(item.id)}')"
-                                class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-rose-200 shrink-0">
-                            🗑️ ${escapeHtml(t.deleteOne)}
+                                title="Supprimer cette notification"
+                                class="liquid-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-200 shrink-0">
+                            🗑️
                         </button>
                     </div>
                 `;
@@ -1277,31 +1310,25 @@
 
         function deleteScheduledNotification(schedId) {
             if (!Array.isArray(state.scheduledNotifications)) return;
-            const beforeLen = state.scheduledNotifications.length;
-            state.scheduledNotifications = state.scheduledNotifications.filter((n) => n.id !== schedId);
-            if (state.scheduledNotifications.length !== beforeLen) {
-                saveState();
-                renderScheduledNotificationsList();
-                showToast(getLangStrings().deletedOneToast, '🗑️');
+            state.scheduledNotifications = state.scheduledNotifications.filter(n => n.id !== schedId);
+            if (activeRingingAlarm && activeRingingAlarm.id === schedId) {
+                stopRingingAlarm();
             }
+            saveState();
+            renderScheduledNotificationsList();
+            showToast(getLangStrings().deletedOneToast, '🗑️');
         }
 
         function clearAllScheduledNotifications() {
-            if (!Array.isArray(state.scheduledNotifications) || state.scheduledNotifications.length === 0) return;
             state.scheduledNotifications = [];
+            stopRingingAlarm();
             saveState();
             renderScheduledNotificationsList();
-            showToast(getLangStrings().deletedAllToast, '🗑️');
+            showToast(getLangStrings().clearedAllToast, '🗑️');
         }
 
-        let pendingNotificationGift = null;
-        let pendingAlarmRepeatMode = 'once';
-        let activeRingingAlarm = null;
-        let alarmChimeTimerId = null;
-        let alarmChimeAudioCtx = null;
-
         function setModalAlarmRepeat(mode) {
-            pendingAlarmRepeatMode = (mode === 'loop') ? 'loop' : 'once';
+            pendingAlarmRepeatMode = mode === 'loop' ? 'loop' : 'once';
             const onceBtn = document.getElementById('alarm-repeat-once-btn');
             const loopBtn = document.getElementById('alarm-repeat-loop-btn');
             if (onceBtn) onceBtn.classList.toggle('liquid-btn-active', pendingAlarmRepeatMode === 'once');
@@ -1314,48 +1341,27 @@
             openGiftNotifModal(gift);
         }
 
-        function startAlarmChimeLoop() {
-            stopAlarmChimeLoop();
-            const playWakeTone = () => {
-                if (!activeRingingAlarm) return;
-                try {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (!alarmChimeAudioCtx) {
-                        alarmChimeAudioCtx = new AudioCtx();
-                    }
-                    if (alarmChimeAudioCtx.state === 'suspended') {
-                        alarmChimeAudioCtx.resume();
-                    }
-                    const now = alarmChimeAudioCtx.currentTime;
-                    const freqs = [587.33, 783.99, 987.77];
-                    freqs.forEach((freq, idx) => {
-                        const osc = alarmChimeAudioCtx.createOscillator();
-                        const gain = alarmChimeAudioCtx.createGain();
-                        osc.type = 'sine';
-                        const startAt = now + idx * 0.14;
-                        osc.frequency.setValueAtTime(freq, startAt);
-                        gain.gain.setValueAtTime(0.001, startAt);
-                        gain.gain.exponentialRampToValueAtTime(0.18, startAt + 0.03);
-                        gain.gain.exponentialRampToValueAtTime(0.0008, startAt + 0.45);
-                        osc.connect(gain);
-                        gain.connect(alarmChimeAudioCtx.destination);
-                        osc.start(startAt);
-                        osc.stop(startAt + 0.5);
-                    });
-                } catch (e) {
-                    // Ignorer si l'audio est bloqué
-                }
-            };
-
-            playWakeTone();
-            alarmChimeTimerId = setInterval(playWakeTone, 2400);
-        }
-
-        function stopAlarmChimeLoop() {
-            if (alarmChimeTimerId) {
-                clearInterval(alarmChimeTimerId);
-                alarmChimeTimerId = null;
-            }
+        function playAlarmChimeOnce() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                [880, 1174.66, 880, 1174.66].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.16);
+                    gain.gain.setValueAtTime(0.001, now + i * 0.16);
+                    gain.gain.exponentialRampToValueAtTime(0.22, now + i * 0.16 + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.15);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + i * 0.16);
+                    osc.stop(now + i * 0.16 + 0.16);
+                });
+                setTimeout(() => ctx.close().catch(() => {}), 900);
+            } catch (e) {}
         }
 
         function triggerLoopingAlarmAlert(item) {
@@ -1363,139 +1369,170 @@
             const banner = document.getElementById('ringing-alarm-banner');
             const titleEl = document.getElementById('ringing-alarm-title');
             const subEl = document.getElementById('ringing-alarm-sub');
-            if (titleEl) {
-                const gName = item.gift && item.gift.name ? item.gift.name : 'Cadeau';
-                titleEl.textContent = `⏰ ${gName}`;
-            }
-            if (subEl) {
-                subEl.textContent = item.scheduleLabel || 'Réveil en boucle';
-            }
+
+            if (titleEl) titleEl.textContent = item.gift ? item.gift.name : 'Alarme cadeau';
+            if (subEl) subEl.textContent = item.scheduleLabel || 'Appuyez sur Arrêter pour couper le réveil';
             if (banner) banner.classList.remove('hidden');
-            startAlarmChimeLoop();
+
+            playAlarmChimeOnce();
+            if (!ringingSoundIntervalId) {
+                ringingSoundIntervalId = setInterval(() => {
+                    if (activeRingingAlarm) playAlarmChimeOnce();
+                }, 2800);
+            }
         }
 
         function stopRingingAlarm() {
-            const stoppedId = activeRingingAlarm ? activeRingingAlarm.id : null;
-            activeRingingAlarm = null;
-            stopAlarmChimeLoop();
-            const banner = document.getElementById('ringing-alarm-banner');
-            if (banner) banner.classList.add('hidden');
-
-            if (stoppedId && Array.isArray(state.scheduledNotifications)) {
-                const beforeLen = state.scheduledNotifications.length;
-                state.scheduledNotifications = state.scheduledNotifications.filter(n => n.id !== stoppedId);
-                if (state.scheduledNotifications.length !== beforeLen) {
-                    saveState();
-                    renderScheduledNotificationsList();
-                }
-            }
-        }
-
-        function loadState() {
-            const sorted = [...state.scheduledNotifications].sort((a, b) => a.targetTimestamp - b.targetTimestamp);
-            listEl.innerHTML = sorted.map((item) => {
-                const giftName = item.gift && item.gift.name ? item.gift.name : 'Cadeau';
-                const giftStars = item.gift && item.gift.stars ? item.gift.stars : 5;
-                const whenLabel = item.scheduleLabel || new Date(item.targetTimestamp).toLocaleString(getLocale());
-                const modeBadge = item.repeatMode === 'loop' ? '🔁 En boucle (réveil)' : '1️⃣ Une fois';
-                return `
-                    <div class="flex items-center justify-between gap-3 bg-black/25 border border-white/15 rounded-2xl px-3.5 py-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-xs sm:text-sm font-bold text-white truncate">
-                                🎁 ${escapeHtml(giftName)} <span class="text-amber-300 font-semibold">(${giftStars}/5 ★)</span>
-                            </div>
-                            <div class="text-[11px] text-amber-200/85 truncate mt-0.5">
-                                🗓️ ${escapeHtml(whenLabel)} • <span class="font-bold text-white/90">${escapeHtml(modeBadge)}</span>
-                            </div>
-                        </div>
-                        <button type="button" onclick="deleteScheduledNotification('${escapeHtml(item.id)}')"
-                                class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-rose-200 shrink-0">
-                            🗑️ ${escapeHtml(t.deleteOne)}
-                        </button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function deleteScheduledNotification(schedId) {
-            if (activeRingingAlarm && activeRingingAlarm.id === schedId) {
-                stopRingingAlarm();
-            }
-            if (!Array.isArray(state.scheduledNotifications)) return;
-            const beforeLen = state.scheduledNotifications.length;
-            state.scheduledNotifications = state.scheduledNotifications.filter((n) => n.id !== schedId);
-            if (state.scheduledNotifications.length !== beforeLen) {
+            if (activeRingingAlarm && Array.isArray(state.scheduledNotifications)) {
+                state.scheduledNotifications = state.scheduledNotifications.filter(
+                    n => n.id !== activeRingingAlarm.id
+                );
                 saveState();
                 renderScheduledNotificationsList();
-                showToast(getLangStrings().deletedOneToast, '🗑️');
             }
-        }
-
-        function clearAllScheduledNotifications() {
-            stopRingingAlarm();
-            if (!Array.isArray(state.scheduledNotifications) || state.scheduledNotifications.length === 0) return;
-            state.scheduledNotifications = [];
-            saveState();
-            renderScheduledNotificationsList();
-            showToast(getLangStrings().deletedAllToast, '🗑️');
-        }
-
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    state = {
-                        ...state,
-                        ...parsed
-                    };
-                    if (!Array.isArray(state.gifts) || state.gifts.length === 0) {
-                        state.gifts = [...DEFAULT_GIFTS];
-                    }
-                    if (!Array.isArray(state.scheduledNotifications)) {
-                        state.scheduledNotifications = [];
-                    }
-                    if (!Array.isArray(state.recipients) || state.recipients.length === 0) {
-                        state.recipients = ['Maman', 'Lucas', 'Chloé'];
-                    }
-                } else {
-                    state.gifts = [...DEFAULT_GIFTS];
-                }
-            } catch (e) {
-                state.gifts = [...DEFAULT_GIFTS];
+            activeRingingAlarm = null;
+            if (ringingSoundIntervalId) {
+                clearInterval(ringingSoundIntervalId);
+                ringingSoundIntervalId = null;
             }
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                // Ignorer si le stockage est indisponible
-            }
+            const banner = document.getElementById('ringing-alarm-banner');
+            if (banner) banner.classList.add('hidden');
         }
 
         /* =====================================================================
-           EFFET GOUTTE D'EAU iOS SUR LES BOUTONS LIQUID GLASS
+           THÈMES SAISONNIERS, COMPTE À REBOURS, PARTICULES & SPLASH NETFLIX
            ===================================================================== */
-        function triggerLiquidDroplet(element, event) {
-            if (!element) return;
-            const rect = element.getBoundingClientRect();
-            let x = rect.width / 2;
-            let y = rect.height / 2;
+        function setSeasonTheme(theme) {
+            const validThemes = ['noel', 'printemps', 'ete', 'automne'];
+            const chosen = validThemes.includes(theme) ? theme : 'noel';
+            state.theme = chosen;
+            document.body.setAttribute('data-theme', chosen);
 
-            if (event && (event.clientX || (event.touches && event.touches[0]))) {
-                const clientX = event.clientX || event.touches[0].clientX;
-                const clientY = event.clientY || event.touches[0].clientY;
-                x = clientX - rect.left;
-                y = clientY - rect.top;
+            document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+                btn.classList.toggle('liquid-btn-active', btn.getAttribute('data-theme-btn') === chosen);
+            });
+
+            saveState();
+            renderSeasonCountdown();
+        }
+
+        function renderSeasonCountdown() {
+            const el = document.getElementById('season-countdown-text');
+            if (!el) return;
+
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const year = today.getFullYear();
+
+            const targets = {
+                noel: { month: 11, day: 25, label: 'Noël' },
+                printemps: { month: 2, day: 20, label: 'le Printemps' },
+                ete: { month: 5, day: 21, label: "l'Été" },
+                automne: { month: 8, day: 22, label: "l'Automne" }
+            };
+
+            const cfg = targets[state.theme] || targets.noel;
+            let targetDate = new Date(year, cfg.month, cfg.day);
+            if (targetDate < today) {
+                targetDate = new Date(year + 1, cfg.month, cfg.day);
             }
 
-            const size = Math.max(rect.width, rect.height) * 1.15;
+            const diffDays = Math.round((targetDate - today) / (1000 * 60 * 60 * 24));
+            if (diffDays === 0) {
+                el.textContent = `✨ C'est aujourd'hui ${cfg.label} !`;
+            } else if (diffDays === 1) {
+                el.textContent = `⏳ Plus que 1 jour avant ${cfg.label}`;
+            } else {
+                el.textContent = `⏳ Plus que ${diffDays} jours avant ${cfg.label}`;
+            }
+        }
+
+        function hideSplashScreen() {
+            const splash = document.getElementById('netflix-splash');
+            if (splash && !splash.classList.contains('splash-hidden')) {
+                splash.classList.add('splash-hidden');
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                }, 850);
+            }
+        }
+
+        function startSplashSequence() {
+            setTimeout(hideSplashScreen, 2350);
+        }
+
+        function animateSeasonCanvas() {
+            const canvas = document.getElementById('season-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const particles = Array.from({ length: 42 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: 2 + Math.random() * 4,
+                vy: 0.4 + Math.random() * 1.1,
+                vx: (Math.random() - 0.5) * 0.6,
+                phase: Math.random() * Math.PI * 2
+            }));
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                const theme = state.theme || 'noel';
+
+                particles.forEach(p => {
+                    p.y += theme === 'ete' ? -p.vy * 0.6 : p.vy;
+                    p.x += Math.sin(p.phase) * 0.45 + p.vx;
+                    p.phase += 0.02;
+
+                    if (p.y > height + 10) { p.y = -10; p.x = Math.random() * width; }
+                    if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+                    if (p.x > width + 10) p.x = -10;
+                    if (p.x < -10) p.x = width + 10;
+
+                    ctx.beginPath();
+                    if (theme === 'noel') {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    } else if (theme === 'printemps') {
+                        ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+                        ctx.ellipse(p.x, p.y, p.r * 1.4, p.r * 0.8, p.phase, 0, Math.PI * 2);
+                    } else if (theme === 'ete') {
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.42)';
+                        ctx.arc(p.x, p.y, p.r * 1.1, 0, Math.PI * 2);
+                    } else {
+                        ctx.fillStyle = 'rgba(251, 146, 60, 0.45)';
+                        ctx.ellipse(p.x, p.y, p.r * 1.5, p.r * 0.85, p.phase, 0, Math.PI * 2);
+                    }
+                    ctx.fill();
+                });
+
+                requestAnimationFrame(draw);
+            }
+
+            requestAnimationFrame(draw);
+        }
+
+        // Animation de goutte d'eau iOS au clic sur les boutons Liquid Glass
+        document.addEventListener('pointerdown', (e) => {
+            const btn = e.target.closest('.liquid-btn');
+            if (!btn) return;
+            const rect = btn.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const size = Math.max(rect.width, rect.height);
 
             const ripple = document.createElement('span');
             ripple.className = 'water-droplet-ripple';
-            ripple.style.width = `${size}px`;
-            ripple.style.height = `${size}px`;
+            ripple.style.width = ripple.style.height = `${size}px`;
             ripple.style.left = `${x}px`;
             ripple.style.top = `${y}px`;
 
@@ -1504,191 +1541,20 @@
             core.style.left = `${x}px`;
             core.style.top = `${y}px`;
 
-            element.appendChild(ripple);
-            element.appendChild(core);
-
+            btn.appendChild(ripple);
+            btn.appendChild(core);
             setTimeout(() => {
                 ripple.remove();
                 core.remove();
             }, 780);
-        }
-
-        document.addEventListener('pointerdown', (e) => {
-            const btn = e.target.closest('.liquid-btn');
-            if (btn) {
-                triggerLiquidDroplet(btn, e);
-            }
         });
 
         /* =====================================================================
-           ÉCRAN D'INTRODUCTION STYLE NETFLIX
-           ===================================================================== */
-        let splashDismissed = false;
-
-        function hideSplashScreen() {
-            if (splashDismissed) return;
-            splashDismissed = true;
-            const splash = document.getElementById('netflix-splash');
-            if (!splash) return;
-            splash.classList.add('splash-hidden');
-            setTimeout(() => {
-                splash.style.display = 'none';
-            }, 800);
-        }
-
-        function startSplashSequence() {
-            splashDismissed = false;
-            const splash = document.getElementById('netflix-splash');
-            if (!splash) return;
-            splash.classList.remove('splash-hidden');
-            splash.style.display = 'flex';
-
-            setTimeout(hideSplashScreen, 2500);
-            setTimeout(hideSplashScreen, 3300);
-        }
-
-        /* =====================================================================
-           THÈMES SAISONNIERS & PARTICULES (SANS TOAST)
-           ===================================================================== */
-        const SEASON_META = {
-            noel: { particle: 'snow' },
-            printemps: { particle: 'petal' },
-            ete: { particle: 'sun' },
-            automne: { particle: 'leaf' }
-        };
-
-        function setSeasonTheme(themeKey) {
-            if (!SEASON_META[themeKey]) return;
-            state.theme = themeKey;
-            document.body.setAttribute('data-theme', themeKey);
-
-            document.querySelectorAll('[data-theme-btn]').forEach(btn => {
-                btn.classList.toggle('liquid-btn-active', btn.getAttribute('data-theme-btn') === themeKey);
-            });
-
-            renderSeasonCountdown();
-            initSeasonParticles();
-            saveState();
-        }
-
-        function getDaysUntilDate(month1Based, day) {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            let target = new Date(today.getFullYear(), month1Based - 1, day);
-            if (target < today) {
-                target = new Date(today.getFullYear() + 1, month1Based - 1, day);
-            }
-            return Math.round((target - today) / (1000 * 60 * 60 * 24));
-        }
-
-        function formatCountdownLabel(prefix, days) {
-            if (days === 0) return `${prefix} : c'est aujourd'hui !`;
-            if (days === 1) return `${prefix} : demain (J-1)`;
-            return `${prefix} : dans ${days} jours`;
-        }
-
-        function renderSeasonCountdown() {
-            const el = document.getElementById('season-countdown-text');
-            if (!el) return;
-
-            const theme = state.theme || 'noel';
-            if (theme === 'noel') {
-                el.textContent = formatCountdownLabel('🎄 Noël', getDaysUntilDate(12, 25));
-            } else if (theme === 'printemps') {
-                el.textContent = formatCountdownLabel('🌸 Printemps', getDaysUntilDate(3, 20));
-            } else if (theme === 'ete') {
-                el.textContent = formatCountdownLabel('☀️ Été', getDaysUntilDate(6, 21));
-            } else if (theme === 'automne') {
-                el.textContent = formatCountdownLabel('🍂 Automne', getDaysUntilDate(9, 22));
-            }
-        }
-
-        const canvas = document.getElementById('season-canvas');
-        const ctx = canvas ? canvas.getContext('2d') : null;
-        let particles = [];
-
-        function resizeSeasonCanvas() {
-            if (!canvas) return;
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-
-        function initSeasonParticles() {
-            if (!canvas) return;
-            resizeSeasonCanvas();
-            const count = window.innerWidth < 640 ? 26 : 45;
-            particles = [];
-            for (let i = 0; i < count; i++) {
-                particles.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    size: Math.random() * 5 + 2.5,
-                    speedY: Math.random() * 0.9 + 0.35,
-                    speedX: (Math.random() - 0.5) * 0.7,
-                    angle: Math.random() * Math.PI * 2,
-                    spin: (Math.random() - 0.5) * 0.03,
-                    opacity: Math.random() * 0.55 + 0.2
-                });
-            }
-        }
-
-        function animateSeasonCanvas() {
-            if (!ctx || !canvas) return;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            const mode = SEASON_META[state.theme]?.particle || 'snow';
-
-            particles.forEach(p => {
-                p.y += p.speedY;
-                p.x += p.speedX + Math.sin(p.angle) * 0.35;
-                p.angle += p.spin;
-
-                if (p.y > canvas.height + 15) {
-                    p.y = -15;
-                    p.x = Math.random() * canvas.width;
-                }
-                if (p.x > canvas.width + 15) p.x = -15;
-                if (p.x < -15) p.x = canvas.width + 15;
-
-                ctx.save();
-                ctx.translate(p.x, p.y);
-                ctx.rotate(p.angle);
-                ctx.globalAlpha = p.opacity;
-
-                if (mode === 'snow') {
-                    ctx.fillStyle = '#ffffff';
-                    ctx.beginPath();
-                    ctx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2);
-                    ctx.fill();
-                } else if (mode === 'petal') {
-                    ctx.fillStyle = '#fbcfe8';
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, p.size * 1.1, p.size * 0.55, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                } else if (mode === 'sun') {
-                    ctx.fillStyle = '#fde68a';
-                    ctx.beginPath();
-                    ctx.arc(0, 0, p.size * 0.85, 0, Math.PI * 2);
-                    ctx.fill();
-                } else if (mode === 'leaf') {
-                    ctx.fillStyle = '#fdba74';
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, p.size * 1.25, p.size * 0.5, 0.4, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                ctx.restore();
-            });
-
-            requestAnimationFrame(animateSeasonCanvas);
-        }
-
-        window.addEventListener('resize', resizeSeasonCanvas);
-
-        /* =====================================================================
-           MUSIQUE DE NOËL (WEB AUDIO API) & LECTEUR DE LIEN AUDIO
+           MUSIQUE DE NOËL (WEB AUDIO API) & VISUALISEUR TEMPS RÉEL
            ===================================================================== */
         const CHRISTMAS_TRACKS = {
             jingle: {
+                label: 'Vive le vent',
                 tempo: 155,
                 notes: [
                     ['E5', 1], ['E5', 1], ['E5', 2],
@@ -1706,6 +1572,7 @@
                 ]
             },
             silent: {
+                label: 'Douce Nuit',
                 tempo: 88,
                 notes: [
                     ['G4', 1.5], ['A4', 0.5], ['G4', 1], ['E4', 3],
@@ -1718,33 +1585,179 @@
                     ['C5', 3], ['E5', 3],
                     ['C5', 1.5], ['G4', 0.5], ['E4', 1], ['G4', 1.5], ['F4', 0.5], ['D4', 1], ['C4', 4]
                 ]
+            },
+            tannenbaum: {
+                label: 'Mon beau sapin',
+                tempo: 108,
+                notes: [
+                    ['C4', 1], ['F4', 1.5], ['F4', 0.5], ['F4', 2],
+                    ['G4', 1], ['A4', 1.5], ['A4', 0.5], ['A4', 2],
+                    ['A4', 0.5], ['G4', 0.5], ['A4', 1], ['Bb4', 1], ['E4', 1], ['G4', 1], ['F4', 2],
+                    ['C4', 1], ['F4', 1.5], ['F4', 0.5], ['F4', 2],
+                    ['G4', 1], ['A4', 1.5], ['A4', 0.5], ['A4', 2],
+                    ['A4', 0.5], ['G4', 0.5], ['A4', 1], ['Bb4', 1], ['E4', 1], ['G4', 1], ['F4', 2],
+                    ['C5', 0.5], ['C5', 0.5], ['A4', 1], ['D5', 2],
+                    ['C5', 0.5], ['C5', 0.5], ['Bb4', 1], ['Bb4', 2],
+                    ['Bb4', 0.5], ['Bb4', 0.5], ['G4', 1], ['C5', 2],
+                    ['Bb4', 0.5], ['Bb4', 0.5], ['A4', 1], ['A4', 2],
+                    ['C4', 1], ['F4', 1.5], ['F4', 0.5], ['F4', 2],
+                    ['G4', 1], ['A4', 1.5], ['A4', 0.5], ['A4', 2],
+                    ['A4', 0.5], ['G4', 0.5], ['A4', 1], ['Bb4', 1], ['E4', 1], ['G4', 1], ['F4', 3]
+                ]
+            },
+            wewish: {
+                label: 'We Wish You a Merry Christmas',
+                tempo: 138,
+                notes: [
+                    ['C4', 1], ['F4', 1], ['F4', 0.5], ['G4', 0.5], ['F4', 0.5], ['E4', 0.5], ['D4', 1], ['D4', 1],
+                    ['D4', 1], ['G4', 1], ['G4', 0.5], ['A4', 0.5], ['G4', 0.5], ['F4', 0.5], ['E4', 1], ['C4', 1],
+                    ['C4', 1], ['A4', 1], ['A4', 0.5], ['Bb4', 0.5], ['A4', 0.5], ['G4', 0.5], ['F4', 1], ['D4', 1],
+                    ['C4', 0.5], ['C4', 0.5], ['D4', 1], ['G4', 1], ['E4', 1], ['F4', 2],
+                    ['C4', 1], ['F4', 1], ['F4', 1], ['F4', 1], ['E4', 2],
+                    ['E4', 1], ['F4', 1], ['E4', 1], ['D4', 1], ['C4', 2],
+                    ['G4', 1], ['A4', 1], ['G4', 0.5], ['G4', 0.5], ['F4', 0.5], ['F4', 0.5], ['C5', 1], ['C4', 1],
+                    ['C4', 0.5], ['C4', 0.5], ['D4', 1], ['G4', 1], ['E4', 1], ['F4', 3]
+                ]
+            },
+            deck: {
+                label: 'Deck the Halls',
+                tempo: 136,
+                notes: [
+                    ['C5', 1.5], ['Bb4', 0.5], ['A4', 1], ['G4', 1],
+                    ['F4', 1], ['G4', 1], ['A4', 1], ['F4', 1],
+                    ['G4', 0.5], ['A4', 0.5], ['Bb4', 0.5], ['G4', 0.5], ['A4', 1.5], ['G4', 0.5],
+                    ['F4', 1], ['E4', 1], ['F4', 2],
+                    ['C5', 1.5], ['Bb4', 0.5], ['A4', 1], ['G4', 1],
+                    ['F4', 1], ['G4', 1], ['A4', 1], ['F4', 1],
+                    ['G4', 0.5], ['A4', 0.5], ['Bb4', 0.5], ['G4', 0.5], ['A4', 1.5], ['G4', 0.5],
+                    ['F4', 1], ['E4', 1], ['F4', 2],
+                    ['G4', 1.5], ['A4', 0.5], ['Bb4', 1], ['G4', 1],
+                    ['A4', 1.5], ['Bb4', 0.5], ['C5', 1], ['G4', 1],
+                    ['A4', 0.5], ['Bb4', 0.5], ['C5', 1], ['D5', 0.5], ['E5', 0.5], ['F5', 1],
+                    ['E5', 1], ['D5', 1], ['C5', 2],
+                    ['C5', 1.5], ['Bb4', 0.5], ['A4', 1], ['G4', 1],
+                    ['F4', 1], ['G4', 1], ['A4', 1], ['F4', 1],
+                    ['D5', 0.5], ['D5', 0.5], ['D5', 0.5], ['D5', 0.5], ['C5', 1.5], ['Bb4', 0.5],
+                    ['A4', 1], ['G4', 1], ['F4', 3]
+                ]
             }
         };
 
         const NOTE_FREQS = {
-            'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'G4': 392.00, 'A4': 440.00, 'B4': 493.88,
+            'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'G4': 392.00, 'A4': 440.00, 'Bb4': 466.16, 'B4': 493.88,
             'C5': 523.25, 'D5': 587.33, 'E5': 659.25, 'F5': 698.46, 'G5': 783.99
         };
 
         let xmasAudioCtx = null;
         let xmasMasterGain = null;
+        let xmasAnalyser = null;
+        let xmasFreqData = null;
+        let xmasVisualizerRafId = null;
         let xmasIsPlaying = false;
+        let xmasDrawerOpen = false;
         let xmasCurrentTrack = 'jingle';
         let xmasNoteIndex = 0;
         let xmasTimerId = null;
+
+        function toggleMusicDrawer() {
+            xmasDrawerOpen = !xmasDrawerOpen;
+            const drawer = document.getElementById('music-player-drawer');
+            const btn = document.getElementById('xmas-music-btn');
+            if (drawer) {
+                drawer.classList.toggle('hidden', !xmasDrawerOpen);
+            }
+            if (btn) {
+                btn.setAttribute('aria-expanded', xmasDrawerOpen ? 'true' : 'false');
+            }
+            updateChristmasMusicUI();
+        }
 
         function ensureChristmasAudioContext() {
             if (!xmasAudioCtx) {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 xmasAudioCtx = new AudioCtx();
                 xmasMasterGain = xmasAudioCtx.createGain();
+                xmasAnalyser = xmasAudioCtx.createAnalyser();
+                xmasAnalyser.fftSize = 64;
+                xmasAnalyser.smoothingTimeConstant = 0.78;
+                xmasFreqData = new Uint8Array(xmasAnalyser.frequencyBinCount);
+
                 const slider = document.getElementById('xmas-volume-slider');
                 xmasMasterGain.gain.value = (slider ? Number(slider.value) : 55) / 100 * 0.28;
-                xmasMasterGain.connect(xmasAudioCtx.destination);
+
+                xmasMasterGain.connect(xmasAnalyser);
+                xmasAnalyser.connect(xmasAudioCtx.destination);
             }
             if (xmasAudioCtx.state === 'suspended') {
                 xmasAudioCtx.resume();
             }
+        }
+
+        function resetVisualizerBarsToIdle() {
+            document.querySelectorAll('.header-eq-bar').forEach((bar, i) => {
+                const base = [4, 7, 5, 6][i % 4];
+                bar.style.height = `${base}px`;
+            });
+            document.querySelectorAll('.drawer-eq-bar').forEach((bar, i) => {
+                const base = [5, 7, 6, 9, 6, 10, 6, 8, 5, 7][i % 10];
+                bar.style.height = `${base}px`;
+            });
+            document.querySelectorAll('.track-eq-bar').forEach((bar, i) => {
+                const base = [4, 7, 5][i % 3];
+                bar.style.height = `${base}px`;
+            });
+        }
+
+        function startVisualizerLoop() {
+            if (xmasVisualizerRafId) cancelAnimationFrame(xmasVisualizerRafId);
+
+            const renderFrame = () => {
+                if (!xmasIsPlaying) {
+                    resetVisualizerBarsToIdle();
+                    xmasVisualizerRafId = null;
+                    return;
+                }
+
+                if (xmasAnalyser && xmasFreqData) {
+                    xmasAnalyser.getByteFrequencyData(xmasFreqData);
+                }
+
+                const binCount = xmasFreqData ? xmasFreqData.length : 16;
+
+                const headerBars = document.querySelectorAll('.header-eq-bar');
+                headerBars.forEach((bar, idx) => {
+                    const binIdx = Math.min(binCount - 1, 1 + idx * 2);
+                    const val = xmasFreqData ? xmasFreqData[binIdx] : 0;
+                    const norm = Math.pow(val / 255, 0.72);
+                    const h = Math.round(3 + norm * 12);
+                    bar.style.height = `${h}px`;
+                });
+
+                const drawerBars = document.querySelectorAll('.drawer-eq-bar');
+                drawerBars.forEach((bar, idx) => {
+                    const binIdx = Math.min(binCount - 1, 1 + Math.floor(idx * 1.3));
+                    const val = xmasFreqData ? xmasFreqData[binIdx] : 0;
+                    const norm = Math.pow(val / 255, 0.72);
+                    const h = Math.round(4 + norm * 17);
+                    bar.style.height = `${h}px`;
+                });
+
+                const activeTrackBtn = document.querySelector(`[data-xmas-track="${xmasCurrentTrack}"]`);
+                if (activeTrackBtn) {
+                    const miniBars = activeTrackBtn.querySelectorAll('.track-eq-bar');
+                    miniBars.forEach((bar, idx) => {
+                        const binIdx = Math.min(binCount - 1, 2 + idx * 3);
+                        const val = xmasFreqData ? xmasFreqData[binIdx] : 0;
+                        const norm = Math.pow(val / 255, 0.72);
+                        const h = Math.round(3 + norm * 11);
+                        bar.style.height = `${h}px`;
+                    });
+                }
+
+                xmasVisualizerRafId = requestAnimationFrame(renderFrame);
+            };
+
+            xmasVisualizerRafId = requestAnimationFrame(renderFrame);
         }
 
         function playBellTone(freq, durationSec) {
@@ -1796,12 +1809,10 @@
             if (xmasIsPlaying) {
                 stopChristmasMusic();
             } else {
-                const nativeAudio = document.getElementById('native-audio-element');
-                if (nativeAudio && !nativeAudio.paused) nativeAudio.pause();
-
                 ensureChristmasAudioContext();
                 xmasIsPlaying = true;
                 updateChristmasMusicUI();
+                startVisualizerLoop();
                 scheduleNextChristmasNote();
             }
         }
@@ -1812,6 +1823,11 @@
                 clearTimeout(xmasTimerId);
                 xmasTimerId = null;
             }
+            if (xmasVisualizerRafId) {
+                cancelAnimationFrame(xmasVisualizerRafId);
+                xmasVisualizerRafId = null;
+            }
+            resetVisualizerBarsToIdle();
             updateChristmasMusicUI();
         }
 
@@ -1826,6 +1842,7 @@
 
             if (xmasIsPlaying) {
                 if (xmasTimerId) clearTimeout(xmasTimerId);
+                updateChristmasMusicUI();
                 scheduleNextChristmasNote();
             } else {
                 toggleChristmasMusic();
@@ -1840,166 +1857,31 @@
 
         function updateChristmasMusicUI() {
             const btn = document.getElementById('xmas-music-btn');
-            const icon = document.getElementById('xmas-music-icon');
+            const headerEq = document.getElementById('header-eq-bars');
             const drawerBtn = document.getElementById('xmas-drawer-play-btn');
+            const nowPlayingBadge = document.getElementById('xmas-now-playing-badge');
+            const currentTrackObj = CHRISTMAS_TRACKS[xmasCurrentTrack] || CHRISTMAS_TRACKS.jingle;
 
-            if (btn) btn.classList.toggle('liquid-btn-active', xmasIsPlaying);
-            if (icon) icon.textContent = xmasIsPlaying ? '🎶' : '🔔';
+            if (btn) btn.classList.toggle('liquid-btn-active', xmasIsPlaying || xmasDrawerOpen);
+            if (headerEq) {
+                headerEq.classList.toggle('hidden', !xmasIsPlaying);
+                headerEq.classList.toggle('flex', xmasIsPlaying);
+            }
             if (drawerBtn) drawerBtn.textContent = xmasIsPlaying ? '⏸ Pause' : '▶ Lecture';
-        }
-
-        function toggleMusicPlayerDrawer() {
-            const drawer = document.getElementById('music-player-drawer');
-            const btn = document.getElementById('music-link-toggle-btn');
-            if (!drawer) return;
-            const isHidden = drawer.classList.toggle('hidden');
-            if (btn) btn.classList.toggle('liquid-btn-active', !isHidden);
-        }
-
-        function formatAudioTime(seconds) {
-            if (!isFinite(seconds) || seconds < 0) return '0:00';
-            const mins = Math.floor(seconds / 60);
-            const secs = Math.floor(seconds % 60);
-            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-        }
-
-        function loadCustomMusicLink(event) {
-            event.preventDefault();
-            const input = document.getElementById('custom-music-url');
-            const rawUrl = input.value.trim();
-            if (!rawUrl) return;
-
-            stopChristmasMusic();
-
-            const nativeWrap = document.getElementById('native-audio-wrapper');
-            const embedWrap = document.getElementById('embed-audio-wrapper');
-            const embedContainer = document.getElementById('embed-iframe-container');
-            const embedLabel = document.getElementById('embed-source-label');
-            const audioEl = document.getElementById('native-audio-element');
-
-            nativeWrap.classList.add('hidden');
-            embedWrap.classList.add('hidden');
-            embedContainer.innerHTML = '';
-            audioEl.pause();
-
-            let parsedUrl;
-            try {
-                parsedUrl = new URL(rawUrl);
-            } catch (err) {
-                showToast('Lien audio invalide', '⚠️');
-                return;
+            if (nowPlayingBadge) {
+                nowPlayingBadge.textContent = xmasIsPlaying
+                    ? `🎶 En cours : ${currentTrackObj.label}`
+                    : currentTrackObj.label;
             }
 
-            const host = parsedUrl.hostname.toLowerCase();
-
-            if (host.includes('youtube.com') || host.includes('youtu.be')) {
-                let videoId = '';
-                if (host.includes('youtu.be')) {
-                    videoId = parsedUrl.pathname.replace('/', '').split('/')[0];
-                } else {
-                    videoId = parsedUrl.searchParams.get('v') || '';
+            document.querySelectorAll('[data-xmas-track]').forEach(trackBtn => {
+                const isSelected = trackBtn.getAttribute('data-xmas-track') === xmasCurrentTrack;
+                const miniBars = trackBtn.querySelector('.track-mini-bars');
+                if (miniBars) {
+                    const showMini = isSelected && xmasIsPlaying;
+                    miniBars.classList.toggle('hidden', !showMini);
+                    miniBars.classList.toggle('flex', showMini);
                 }
-
-                if (videoId) {
-                    embedLabel.textContent = '▶️ Lecteur YouTube';
-                    embedContainer.innerHTML = `
-                        <iframe class="w-full h-44 sm:h-52 border-0"
-                            src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1"
-                            allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-                    embedWrap.classList.remove('hidden');
-                    return;
-                }
-            }
-
-            if (host.includes('spotify.com')) {
-                const embedPath = parsedUrl.pathname.startsWith('/embed')
-                    ? parsedUrl.pathname
-                    : `/embed${parsedUrl.pathname}`;
-                embedLabel.textContent = '🟢 Lecteur Spotify';
-                embedContainer.innerHTML = `
-                    <iframe class="w-full h-20 border-0"
-                        src="https://open.spotify.com${embedPath}"
-                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
-                embedWrap.classList.remove('hidden');
-                return;
-            }
-
-            if (host.includes('soundcloud.com')) {
-                embedLabel.textContent = '🟠 Lecteur SoundCloud';
-                embedContainer.innerHTML = `
-                    <iframe class="w-full h-28 border-0" scrolling="no"
-                        src="https://w.soundcloud.com/player/?url=${encodeURIComponent(rawUrl)}&auto_play=true&visual=false"></iframe>`;
-                embedWrap.classList.remove('hidden');
-                return;
-            }
-
-            audioEl.src = rawUrl;
-            nativeWrap.classList.remove('hidden');
-            audioEl.play().then(() => {
-                document.getElementById('native-play-pause-btn').textContent = '⏸ Pause';
-            }).catch(() => {
-                document.getElementById('native-play-pause-btn').textContent = '▶ Lecture';
-            });
-        }
-
-        function toggleNativeAudio() {
-            const audioEl = document.getElementById('native-audio-element');
-            const btn = document.getElementById('native-play-pause-btn');
-            if (!audioEl || !audioEl.src) return;
-
-            if (audioEl.paused) {
-                stopChristmasMusic();
-                audioEl.play().then(() => {
-                    btn.textContent = '⏸ Pause';
-                }).catch(() => {
-                    showToast('Impossible de lire ce flux audio', '⚠️');
-                });
-            } else {
-                audioEl.pause();
-                btn.textContent = '▶ Lecture';
-            }
-        }
-
-        function seekNativeAudio(percent) {
-            const audioEl = document.getElementById('native-audio-element');
-            if (audioEl && isFinite(audioEl.duration)) {
-                audioEl.currentTime = (Number(percent) / 100) * audioEl.duration;
-            }
-        }
-
-        function clearCustomMusic() {
-            const audioEl = document.getElementById('native-audio-element');
-            if (audioEl) {
-                audioEl.pause();
-                audioEl.removeAttribute('src');
-            }
-            document.getElementById('native-audio-wrapper').classList.add('hidden');
-            document.getElementById('embed-audio-wrapper').classList.add('hidden');
-            document.getElementById('embed-iframe-container').innerHTML = '';
-            document.getElementById('custom-music-url').value = '';
-        }
-
-        function initNativeAudioListeners() {
-            const audioEl = document.getElementById('native-audio-element');
-            if (!audioEl) return;
-
-            audioEl.addEventListener('timeupdate', () => {
-                const bar = document.getElementById('native-progress-bar');
-                const cur = document.getElementById('native-current-time');
-                if (cur) cur.textContent = formatAudioTime(audioEl.currentTime);
-                if (bar && isFinite(audioEl.duration) && audioEl.duration > 0) {
-                    bar.value = (audioEl.currentTime / audioEl.duration) * 100;
-                }
-            });
-
-            audioEl.addEventListener('loadedmetadata', () => {
-                const dur = document.getElementById('native-duration-time');
-                if (dur) dur.textContent = formatAudioTime(audioEl.duration);
-            });
-
-            audioEl.addEventListener('ended', () => {
-                const btn = document.getElementById('native-play-pause-btn');
-                if (btn) btn.textContent = '▶ Lecture';
             });
         }
 
@@ -2744,7 +2626,6 @@
             renderFormStarPicker();
             renderBirthdayUI();
             renderGiftsList();
-            initNativeAudioListeners();
             animateSeasonCanvas();
             startSplashSequence();
             processDueScheduledNotifications();
