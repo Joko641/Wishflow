@@ -513,21 +513,16 @@
             <div class="flex items-center">
                 <div class="flex items-center gap-3.5">
                     <div class="w-12 h-12 rounded-2xl flex items-center justify-center relative shrink-0"
-                         style="background: linear-gradient(145deg, rgba(255,255,255,0.24), rgba(255,255,255,0.06)); border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 8px 20px rgba(0,0,0,0.25);">
-                        <svg class="w-7 h-7" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="headerLogoGrad" x1="12" y1="12" x2="68" y2="68" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#FFFFFF"/>
-                                    <stop offset="100%" stop-color="#FBBF24"/>
-                                </linearGradient>
-                            </defs>
-                            <path d="M40 24C34 14 22 14 22 21C22 26 32 26 40 24Z" stroke="url(#headerLogoGrad)" stroke-width="5" stroke-linecap="round"/>
-                            <path d="M40 24C46 14 58 14 58 21C58 26 48 26 40 24Z" stroke="url(#headerLogoGrad)" stroke-width="5" stroke-linecap="round"/>
-                            <path d="M16 32L26 62L40 42L54 62L64 32" stroke="url(#headerLogoGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="40" cy="11" r="3.5" fill="#FBBF24"/>
+                         style="background: #1a090d; border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: 0 10px 24px rgba(0,0,0,0.35);">
+                        <svg class="w-9 h-9" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="90" cy="90" r="64" fill="#e50914"/>
+                            <path d="M90 48l12.5 25.5 28 4-20.2 19.7 4.8 27.8L90 116l-25.1 13 4.8-27.8L49.5 77.5l28-4L90 48z" fill="#fbbf24"/>
                         </svg>
                     </div>
-                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">WishFlow</h1>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">WishFlow</h1>
+                        <p id="season-countdown-text" class="text-xs font-semibold text-amber-300/90 mt-0.5"></p>
+                    </div>
                 </div>
             </div>
 
@@ -1002,8 +997,41 @@
                 btn.classList.toggle('liquid-btn-active', btn.getAttribute('data-theme-btn') === themeKey);
             });
 
+            renderSeasonCountdown();
             initSeasonParticles();
             saveState();
+        }
+
+        function getDaysUntilDate(month1Based, day) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            let target = new Date(today.getFullYear(), month1Based - 1, day);
+            if (target < today) {
+                target = new Date(today.getFullYear() + 1, month1Based - 1, day);
+            }
+            return Math.round((target - today) / (1000 * 60 * 60 * 24));
+        }
+
+        function formatCountdownLabel(prefix, days) {
+            if (days === 0) return `${prefix} : c'est aujourd'hui !`;
+            if (days === 1) return `${prefix} : demain (J-1)`;
+            return `${prefix} : dans ${days} jours`;
+        }
+
+        function renderSeasonCountdown() {
+            const el = document.getElementById('season-countdown-text');
+            if (!el) return;
+
+            const theme = state.theme || 'noel';
+            if (theme === 'noel') {
+                el.textContent = formatCountdownLabel('🎄 Noël', getDaysUntilDate(12, 25));
+            } else if (theme === 'printemps') {
+                el.textContent = formatCountdownLabel('🌸 Printemps', getDaysUntilDate(3, 20));
+            } else if (theme === 'ete') {
+                el.textContent = formatCountdownLabel('☀️ Été', getDaysUntilDate(6, 21));
+            } else if (theme === 'automne') {
+                el.textContent = formatCountdownLabel('🍂 Automne', getDaysUntilDate(9, 22));
+            }
         }
 
         const canvas = document.getElementById('season-canvas');
@@ -1900,6 +1928,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
             setSeasonTheme(state.theme);
+            renderSeasonCountdown();
             renderFormStarPicker();
             renderBirthdayUI();
             renderGiftsList();
