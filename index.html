@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WishFlow — Liste de Souhaits & Cadeaux</title>
 
-    <!-- Support PWA / Écran d'accueil iOS & Android -->
+    <!-- Balises PWA & Écran d'accueil iOS / Android avec icône étoile jaune sur fond rouge -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="WishFlow">
@@ -22,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* Variables de thème & animations fluides */
+        /* Variables de thème & courbes d'animation */
         :root {
             --bg-gradient-1: #14080e;
             --bg-gradient-2: #58111a;
@@ -263,7 +263,6 @@
             cursor: pointer;
         }
 
-        /* Reflet supérieur façon goutte iOS */
         .liquid-btn::before {
             content: '';
             position: absolute;
@@ -324,7 +323,6 @@
             font-weight: 700;
         }
 
-        /* Onde et rebond de goutte d'eau au clic */
         .water-droplet-ripple {
             position: absolute;
             border-radius: 50%;
@@ -371,7 +369,7 @@
         }
 
         /* =========================================================
-           CARTES DE CADEAUX, ÉTOILES & CHAMPS
+           CARTES DE CADEAUX, ÉTOILES, MODALE & CHAMPS
            ========================================================= */
         .gift-card {
             transition:
@@ -439,7 +437,7 @@
             bottom: 24px;
             left: 50%;
             transform: translateX(-50%);
-            z-index: 100;
+            z-index: 120;
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -455,6 +453,15 @@
         @keyframes toastSlideUp {
             from { opacity: 0; transform: translateY(20px) scale(0.9); }
             to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes modalPopIn {
+            from { opacity: 0; transform: translateY(16px) scale(0.94); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-pop {
+            animation: modalPopIn 0.38s var(--spring-easing) forwards;
         }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -508,7 +515,7 @@
     <!-- Conteneur principal -->
     <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 pb-24">
 
-        <!-- En-tête : Logo + Nom + Musique + Thèmes -->
+        <!-- En-tête : Logo étoile + Nom + Compte à rebours + Musique + Thèmes -->
         <header class="liquid-glass-panel rounded-3xl p-4 sm:p-5 mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div class="flex items-center">
                 <div class="flex items-center gap-3.5">
@@ -528,7 +535,7 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 <div class="flex items-center gap-1.5 p-1 rounded-2xl bg-black/20 border border-white/15 flex-wrap">
-                    <!-- Bouton cloche de musique de Noël -->
+                    <!-- Bouton cloche seule pour la musique de Noël -->
                     <button type="button" id="xmas-music-btn" onclick="toggleChristmasMusic()"
                             title="Musique de Noël (Vive le vent / Douce Nuit)"
                             class="liquid-btn px-3 py-2 rounded-xl text-sm font-semibold flex items-center justify-center">
@@ -539,6 +546,12 @@
                             title="Lecteur de lien musical"
                             class="liquid-btn px-3 py-2 rounded-xl text-sm font-semibold flex items-center justify-center">
                         <span>🎧</span>
+                    </button>
+                    <!-- Bouton Paramètres (engrenage) -->
+                    <button type="button" id="settings-toggle-btn" onclick="openSettingsModal()"
+                            title="Paramètres"
+                            class="liquid-btn px-3 py-2 rounded-xl text-sm font-semibold flex items-center justify-center">
+                        <span>⚙️</span>
                     </button>
                     <!-- Thèmes saisonniers (Noël collé à Printemps) -->
                     <button type="button" onclick="setSeasonTheme('noel')" data-theme-btn="noel"
@@ -793,8 +806,175 @@
 
     </div>
 
+    <!-- Modale de demande d'envoi de notification dédiée à l'objet ajouté -->
+    <div id="gift-notif-modal" class="hidden fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
+        <div class="modal-pop liquid-glass-panel w-full max-w-md rounded-3xl p-5 sm:p-6 space-y-4 border border-white/30">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-2xl shrink-0">
+                        🔔
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold leading-tight">Envoyer une notification ?</h3>
+                        <p class="text-xs text-white/70 mt-0.5">Notification dédiée à cet objet</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeGiftNotifModal()" class="liquid-btn px-2.5 py-1 rounded-xl text-xs text-white/80">
+                    ✕
+                </button>
+            </div>
+
+            <div class="bg-black/25 border border-white/15 rounded-2xl p-3.5 space-y-1">
+                <div id="notif-modal-gift-name" class="text-sm sm:text-base font-bold text-amber-300"></div>
+                <div id="notif-modal-gift-meta" class="text-xs text-white/75"></div>
+            </div>
+
+            <div class="bg-white/5 border border-white/15 rounded-2xl p-3.5 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="notif-schedule-date" class="block text-[11px] font-semibold text-white/80 mb-1">
+                            📅 Date de la notification
+                        </label>
+                        <input type="date" id="notif-schedule-date" onchange="updateNotifDayPreview()"
+                               class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="notif-schedule-time" class="block text-[11px] font-semibold text-white/80 mb-1">
+                            ⏰ Heure de la notification
+                        </label>
+                        <input type="time" id="notif-schedule-time" onchange="updateNotifDayPreview()"
+                               class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">
+                    </div>
+                </div>
+                <div class="pt-1">
+                    <span class="block text-[11px] font-semibold text-white/80 mb-1.5">
+                        🔁 Mode d'alarme
+                    </span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="alarm-repeat-once-btn" onclick="setModalAlarmRepeat('once')"
+                                class="liquid-btn liquid-btn-active px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                            <span>1️⃣</span><span>Une fois</span>
+                        </button>
+                        <button type="button" id="alarm-repeat-loop-btn" onclick="setModalAlarmRepeat('loop')"
+                                class="liquid-btn px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                            <span>🔁</span><span>En boucle (réveil)</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-xs">
+                    <span id="notif-day-preview" class="font-semibold text-amber-200/95"></span>
+                    <button type="button" onclick="downloadGiftCalendarEvent()"
+                            class="liquid-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-white/90 shrink-0">
+                        📆 Calendrier (.ics)
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-1">
+                <button type="button" onclick="closeGiftNotifModal()"
+                        class="liquid-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-white/85">
+                    Non merci
+                </button>
+                <button type="button" id="confirm-send-gift-notif-btn" onclick="confirmSendGiftNotification()"
+                        class="liquid-btn liquid-btn-primary px-4 py-2.5 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2">
+                    <span>🔔</span>
+                    <span>Planifier / Envoyer</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Conteneur de notifications -->
     <div id="toast-container"></div>
+
+    <!-- Bannière / Alerte Réveil en boucle -->
+    <div id="ringing-alarm-banner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[125] w-[94vw] max-w-lg">
+        <div class="modal-pop liquid-glass-panel rounded-3xl p-4 sm:p-5 border-2 border-amber-300/80 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-black/55">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 rounded-2xl bg-amber-400/25 border border-amber-300/60 flex items-center justify-center text-2xl shrink-0 animate-bounce">
+                    ⏰
+                </div>
+                <div class="min-w-0">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                        🔁 Réveil en boucle actif
+                    </div>
+                    <div id="ringing-alarm-title" class="text-sm sm:text-base font-extrabold text-white truncate mt-0.5"></div>
+                    <div id="ringing-alarm-sub" class="text-xs text-white/75 truncate"></div>
+                </div>
+            </div>
+            <button type="button" onclick="stopRingingAlarm()"
+                    class="liquid-btn liquid-btn-primary px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold shrink-0 flex items-center justify-center gap-1.5">
+                <span>⏹️</span>
+                <span>Arrêter l'alarme</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modale Paramètres : Langue & Gestion des notifications planifiées -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-[115] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+        <div class="modal-pop liquid-glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 space-y-5 border border-white/30 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-3 border-b border-white/15 pb-3.5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-xl shrink-0">
+                        ⚙️
+                    </div>
+                    <div>
+                        <h3 id="settings-modal-title" class="text-base sm:text-lg font-extrabold leading-tight">Paramètres</h3>
+                        <p id="settings-modal-subtitle" class="text-xs text-white/70 mt-0.5">Langue des notifications & rappels planifiés</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSettingsModal()" class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-white/85">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Choix de la langue -->
+            <div class="bg-white/5 border border-white/15 rounded-2xl p-4 space-y-2.5">
+                <label for="app-language-select" id="settings-language-label" class="block text-xs sm:text-sm font-bold text-amber-300">
+                    🌍 Langue de l'application et des notifications
+                </label>
+                <select id="app-language-select" onchange="setAppLanguage(this.value)"
+                        class="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm bg-slate-900/75 font-semibold">
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="it">🇮🇹 Italiano</option>
+                </select>
+                <p id="settings-language-hint" class="text-[11px] text-white/70">
+                    Les notifications incluront toutes les infos de l'objet (nom, étoiles, jour, date, heure et rappel d'achat).
+                </p>
+            </div>
+
+            <!-- Gestion des notifications planifiées -->
+            <div class="bg-white/5 border border-white/15 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <span id="settings-scheduled-title" class="text-xs sm:text-sm font-bold text-amber-300">
+                            ⏰ Notifications planifiées
+                        </span>
+                        <span id="settings-scheduled-count" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-white/15 border border-white/20">
+                            0
+                        </span>
+                    </div>
+                    <button type="button" id="clear-all-scheduled-btn" onclick="clearAllScheduledNotifications()"
+                            class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-rose-200 flex items-center gap-1.5">
+                        <span>🗑️</span>
+                        <span id="clear-all-scheduled-label">Tout supprimer</span>
+                    </button>
+                </div>
+
+                <div id="scheduled-notifications-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="flex justify-end pt-1">
+                <button type="button" onclick="closeSettingsModal()" id="settings-close-btn"
+                        class="liquid-btn liquid-btn-primary px-5 py-2.5 rounded-2xl text-xs sm:text-sm">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
 
     <script>
         /* =====================================================================
@@ -867,6 +1047,7 @@
 
         let state = {
             theme: 'noel',
+            language: 'fr',
             birthdayActive: false,
             birthdayTarget: 'me',
             myBirthdayDate: '',
@@ -874,17 +1055,405 @@
             activeRecipient: 'Maman',
             hidePrices: false,
             selectedFormStars: 5,
-            gifts: []
+            gifts: [],
+            scheduledNotifications: []
         };
+
+        const LANGUAGE_LOCALE = {
+            fr: 'fr-FR',
+            en: 'en-US',
+            es: 'es-ES',
+            de: 'de-DE',
+            it: 'it-IT'
+        };
+
+        const I18N = {
+            fr: {
+                settingsTitle: 'Paramètres',
+                settingsSubtitle: 'Langue des notifications & rappels planifiés',
+                languageLabel: '🌍 Langue de l\'application et des notifications',
+                languageHint: 'Les notifications incluront toutes les infos de l\'objet (nom, étoiles, jour, date, heure et rappel d\'achat).',
+                scheduledTitle: '⏰ Notifications planifiées',
+                clearAll: 'Tout supprimer',
+                close: 'Fermer',
+                noScheduled: 'Aucune notification planifiée pour le moment.',
+                deleteOne: 'Supprimer',
+                deletedOneToast: 'Notification planifiée supprimée',
+                deletedAllToast: 'Toutes les notifications planifiées ont été supprimées',
+                notifSentToast: (name) => `Notification envoyée : « ${name} »`,
+                notifScheduledToast: (label) => `Planifiée : ${label}`,
+                notifTitle: (name) => `WishFlow • Rappel cadeau : ${name}`,
+                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) =>
+                    `À acheter / Idée cadeau : ${name} (${stars}/5 ★)${priceText ? ' • ' + priceText : ''}${scheduleLabel ? ' • ' + scheduleLabel : ''}${ownerText ? ' • ' + ownerText : ''}${note ? ' • ' + note : ''}`,
+                myListLabel: 'Ma liste',
+                otherListLabel: (owner) => `Liste de ${owner}`
+            },
+            en: {
+                settingsTitle: 'Settings',
+                settingsSubtitle: 'Notification language & scheduled reminders',
+                languageLabel: '🌍 App & notification language',
+                languageHint: 'Notifications will include full item details (name, stars, day, date, time, and buy reminder).',
+                scheduledTitle: '⏰ Scheduled notifications',
+                clearAll: 'Delete all',
+                close: 'Close',
+                noScheduled: 'No scheduled notifications right now.',
+                deleteOne: 'Delete',
+                deletedOneToast: 'Scheduled notification deleted',
+                deletedAllToast: 'All scheduled notifications deleted',
+                notifSentToast: (name) => `Notification sent: "${name}"`,
+                notifScheduledToast: (label) => `Scheduled: ${label}`,
+                notifTitle: (name) => `WishFlow • Gift reminder: ${name}`,
+                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) =>
+                    `To buy / Gift idea: ${name} (${stars}/5 ★)${priceText ? ' • ' + priceText : ''}${scheduleLabel ? ' • ' + scheduleLabel : ''}${ownerText ? ' • ' + ownerText : ''}${note ? ' • ' + note : ''}`,
+                myListLabel: 'My list',
+                otherListLabel: (owner) => `${owner}'s list`
+            },
+            es: {
+                settingsTitle: 'Ajustes',
+                settingsSubtitle: 'Idioma de notificaciones y recordatorios programados',
+                languageLabel: '🌍 Idioma de la aplicación y notificaciones',
+                languageHint: 'Las notificaciones incluirán todos los datos del regalo (nombre, estrellas, día, fecha, hora y recordatorio de compra).',
+                scheduledTitle: '⏰ Notificaciones programadas',
+                clearAll: 'Borrar todo',
+                close: 'Cerrar',
+                noScheduled: 'No hay notificaciones programadas por ahora.',
+                deleteOne: 'Eliminar',
+                deletedOneToast: 'Notificación programada eliminada',
+                deletedAllToast: 'Todas las notificaciones programadas fueron eliminadas',
+                notifSentToast: (name) => `Notificación enviada: «${name}»`,
+                notifScheduledToast: (label) => `Programada: ${label}`,
+                notifTitle: (name) => `WishFlow • Recordatorio de regalo: ${name}`,
+                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) =>
+                    `Por comprar / Idea de regalo: ${name} (${stars}/5 ★)${priceText ? ' • ' + priceText : ''}${scheduleLabel ? ' • ' + scheduleLabel : ''}${ownerText ? ' • ' + ownerText : ''}${note ? ' • ' + note : ''}`,
+                myListLabel: 'Mi lista',
+                otherListLabel: (owner) => `Lista de ${owner}`
+            },
+            de: {
+                settingsTitle: 'Einstellungen',
+                settingsSubtitle: 'Benachrichtigungssprache & geplante Erinnerungen',
+                languageLabel: '🌍 App- & Benachrichtigungssprache',
+                languageHint: 'Benachrichtigungen enthalten alle Infos zum Geschenk (Name, Sterne, Tag, Datum, Uhrzeit und Kauferinnerung).',
+                scheduledTitle: '⏰ Geplante Benachrichtigungen',
+                clearAll: 'Alle löschen',
+                close: 'Schließen',
+                noScheduled: 'Derzeit keine geplanten Benachrichtigungen.',
+                deleteOne: 'Löschen',
+                deletedOneToast: 'Geplante Benachrichtigung gelöscht',
+                deletedAllToast: 'Alle geplanten Benachrichtigungen gelöscht',
+                notifSentToast: (name) => `Benachrichtigung gesendet: „${name}“`,
+                notifScheduledToast: (label) => `Geplant: ${label}`,
+                notifTitle: (name) => `WishFlow • Geschenkerinnerung: ${name}`,
+                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) =>
+                    `Zum Kaufen / Geschenkidee: ${name} (${stars}/5 ★)${priceText ? ' • ' + priceText : ''}${scheduleLabel ? ' • ' + scheduleLabel : ''}${ownerText ? ' • ' + ownerText : ''}${note ? ' • ' + note : ''}`,
+                myListLabel: 'Meine Liste',
+                otherListLabel: (owner) => `Liste von ${owner}`
+            },
+            it: {
+                settingsTitle: 'Impostazioni',
+                settingsSubtitle: 'Lingua notifiche e promemoria programmati',
+                languageLabel: '🌍 Lingua dell\'app e delle notifiche',
+                languageHint: 'Le notifiche includeranno tutti i dettagli del regalo (nome, stelle, giorno, data, ora e promemoria d\'acquisto).',
+                scheduledTitle: '⏰ Notifiche programmate',
+                clearAll: 'Elimina tutto',
+                close: 'Chiudi',
+                noScheduled: 'Nessuna notifica programmata al momento.',
+                deleteOne: 'Elimina',
+                deletedOneToast: 'Notifica programmata eliminata',
+                deletedAllToast: 'Tutte le notifiche programmate sono state eliminate',
+                notifSentToast: (name) => `Notifica inviata: «${name}»`,
+                notifScheduledToast: (label) => `Programmata: ${label}`,
+                notifTitle: (name) => `WishFlow • Promemoria regalo: ${name}`,
+                notifBody: ({ name, stars, scheduleLabel, ownerText, note, priceText }) =>
+                    `Da comprare / Idea regalo: ${name} (${stars}/5 ★)${priceText ? ' • ' + priceText : ''}${scheduleLabel ? ' • ' + scheduleLabel : ''}${ownerText ? ' • ' + ownerText : ''}${note ? ' • ' + note : ''}`,
+                myListLabel: 'La mia lista',
+                otherListLabel: (owner) => `Lista di ${owner}`
+            }
+        };
+
+        function getLangStrings() {
+            return I18N[state.language] || I18N.fr;
+        }
+
+        function getLocale() {
+            return LANGUAGE_LOCALE[state.language] || 'fr-FR';
+        }
+
+        function applyLanguageUI() {
+            const t = getLangStrings();
+            const langSelect = document.getElementById('app-language-select');
+            if (langSelect) langSelect.value = state.language || 'fr';
+
+            const mapText = {
+                'settings-modal-title': t.settingsTitle,
+                'settings-modal-subtitle': t.settingsSubtitle,
+                'settings-language-label': t.languageLabel,
+                'settings-language-hint': t.languageHint,
+                'settings-scheduled-title': t.scheduledTitle,
+                'clear-all-scheduled-label': t.clearAll,
+                'settings-close-btn': t.close
+            };
+
+            Object.keys(mapText).forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = mapText[id];
+            });
+
+            updateNotifDayPreview();
+            renderScheduledNotificationsList();
+        }
+
+        function setAppLanguage(lang) {
+            if (!I18N[lang]) return;
+            state.language = lang;
+            saveState();
+            applyLanguageUI();
+        }
+
+        function openSettingsModal() {
+            applyLanguageUI();
+            const modal = document.getElementById('settings-modal');
+            const btn = document.getElementById('settings-toggle-btn');
+            if (modal) modal.classList.remove('hidden');
+            if (btn) btn.classList.add('liquid-btn-active');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            const btn = document.getElementById('settings-toggle-btn');
+            if (modal) modal.classList.add('hidden');
+            if (btn) btn.classList.remove('liquid-btn-active');
+        }
+
+        function renderScheduledNotificationsList() {
+            const listEl = document.getElementById('scheduled-notifications-list');
+            const countEl = document.getElementById('settings-scheduled-count');
+            const clearAllBtn = document.getElementById('clear-all-scheduled-btn');
+            if (!listEl) return;
+
+            if (!Array.isArray(state.scheduledNotifications)) {
+                state.scheduledNotifications = [];
+            }
+
+            if (countEl) countEl.textContent = state.scheduledNotifications.length;
+            if (clearAllBtn) {
+                clearAllBtn.disabled = state.scheduledNotifications.length === 0;
+                clearAllBtn.classList.toggle('opacity-50', state.scheduledNotifications.length === 0);
+            }
+
+            const t = getLangStrings();
+
+            if (state.scheduledNotifications.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-xs text-white/65 bg-black/20 border border-white/10 rounded-xl p-3 text-center">
+                        ${escapeHtml(t.noScheduled)}
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = [...state.scheduledNotifications].sort((a, b) => a.targetTimestamp - b.targetTimestamp);
+            listEl.innerHTML = sorted.map((item) => {
+                const giftName = item.gift && item.gift.name ? item.gift.name : 'Cadeau';
+                const giftStars = item.gift && item.gift.stars ? item.gift.stars : 5;
+                const whenLabel = item.scheduleLabel || new Date(item.targetTimestamp).toLocaleString(getLocale());
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-black/25 border border-white/15 rounded-2xl px-3.5 py-2.5">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs sm:text-sm font-bold text-white truncate">
+                                🎁 ${escapeHtml(giftName)} <span class="text-amber-300 font-semibold">(${giftStars}/5 ★)</span>
+                            </div>
+                            <div class="text-[11px] text-amber-200/85 truncate mt-0.5">
+                                🗓️ ${escapeHtml(whenLabel)}
+                            </div>
+                        </div>
+                        <button type="button" onclick="deleteScheduledNotification('${escapeHtml(item.id)}')"
+                                class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-rose-200 shrink-0">
+                            🗑️ ${escapeHtml(t.deleteOne)}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteScheduledNotification(schedId) {
+            if (!Array.isArray(state.scheduledNotifications)) return;
+            const beforeLen = state.scheduledNotifications.length;
+            state.scheduledNotifications = state.scheduledNotifications.filter((n) => n.id !== schedId);
+            if (state.scheduledNotifications.length !== beforeLen) {
+                saveState();
+                renderScheduledNotificationsList();
+                showToast(getLangStrings().deletedOneToast, '🗑️');
+            }
+        }
+
+        function clearAllScheduledNotifications() {
+            if (!Array.isArray(state.scheduledNotifications) || state.scheduledNotifications.length === 0) return;
+            state.scheduledNotifications = [];
+            saveState();
+            renderScheduledNotificationsList();
+            showToast(getLangStrings().deletedAllToast, '🗑️');
+        }
+
+        let pendingNotificationGift = null;
+        let pendingAlarmRepeatMode = 'once';
+        let activeRingingAlarm = null;
+        let alarmChimeTimerId = null;
+        let alarmChimeAudioCtx = null;
+
+        function setModalAlarmRepeat(mode) {
+            pendingAlarmRepeatMode = (mode === 'loop') ? 'loop' : 'once';
+            const onceBtn = document.getElementById('alarm-repeat-once-btn');
+            const loopBtn = document.getElementById('alarm-repeat-loop-btn');
+            if (onceBtn) onceBtn.classList.toggle('liquid-btn-active', pendingAlarmRepeatMode === 'once');
+            if (loopBtn) loopBtn.classList.toggle('liquid-btn-active', pendingAlarmRepeatMode === 'loop');
+        }
+
+        function openGiftAlarmById(giftId) {
+            const gift = state.gifts.find(g => g.id === giftId);
+            if (!gift) return;
+            openGiftNotifModal(gift);
+        }
+
+        function startAlarmChimeLoop() {
+            stopAlarmChimeLoop();
+            const playWakeTone = () => {
+                if (!activeRingingAlarm) return;
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!alarmChimeAudioCtx) {
+                        alarmChimeAudioCtx = new AudioCtx();
+                    }
+                    if (alarmChimeAudioCtx.state === 'suspended') {
+                        alarmChimeAudioCtx.resume();
+                    }
+                    const now = alarmChimeAudioCtx.currentTime;
+                    const freqs = [587.33, 783.99, 987.77];
+                    freqs.forEach((freq, idx) => {
+                        const osc = alarmChimeAudioCtx.createOscillator();
+                        const gain = alarmChimeAudioCtx.createGain();
+                        osc.type = 'sine';
+                        const startAt = now + idx * 0.14;
+                        osc.frequency.setValueAtTime(freq, startAt);
+                        gain.gain.setValueAtTime(0.001, startAt);
+                        gain.gain.exponentialRampToValueAtTime(0.18, startAt + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, startAt + 0.45);
+                        osc.connect(gain);
+                        gain.connect(alarmChimeAudioCtx.destination);
+                        osc.start(startAt);
+                        osc.stop(startAt + 0.5);
+                    });
+                } catch (e) {
+                    // Ignorer si l'audio est bloqué
+                }
+            };
+
+            playWakeTone();
+            alarmChimeTimerId = setInterval(playWakeTone, 2400);
+        }
+
+        function stopAlarmChimeLoop() {
+            if (alarmChimeTimerId) {
+                clearInterval(alarmChimeTimerId);
+                alarmChimeTimerId = null;
+            }
+        }
+
+        function triggerLoopingAlarmAlert(item) {
+            activeRingingAlarm = item;
+            const banner = document.getElementById('ringing-alarm-banner');
+            const titleEl = document.getElementById('ringing-alarm-title');
+            const subEl = document.getElementById('ringing-alarm-sub');
+            if (titleEl) {
+                const gName = item.gift && item.gift.name ? item.gift.name : 'Cadeau';
+                titleEl.textContent = `⏰ ${gName}`;
+            }
+            if (subEl) {
+                subEl.textContent = item.scheduleLabel || 'Réveil en boucle';
+            }
+            if (banner) banner.classList.remove('hidden');
+            startAlarmChimeLoop();
+        }
+
+        function stopRingingAlarm() {
+            const stoppedId = activeRingingAlarm ? activeRingingAlarm.id : null;
+            activeRingingAlarm = null;
+            stopAlarmChimeLoop();
+            const banner = document.getElementById('ringing-alarm-banner');
+            if (banner) banner.classList.add('hidden');
+
+            if (stoppedId && Array.isArray(state.scheduledNotifications)) {
+                const beforeLen = state.scheduledNotifications.length;
+                state.scheduledNotifications = state.scheduledNotifications.filter(n => n.id !== stoppedId);
+                if (state.scheduledNotifications.length !== beforeLen) {
+                    saveState();
+                    renderScheduledNotificationsList();
+                }
+            }
+        }
+
+        function loadState() {
+            const sorted = [...state.scheduledNotifications].sort((a, b) => a.targetTimestamp - b.targetTimestamp);
+            listEl.innerHTML = sorted.map((item) => {
+                const giftName = item.gift && item.gift.name ? item.gift.name : 'Cadeau';
+                const giftStars = item.gift && item.gift.stars ? item.gift.stars : 5;
+                const whenLabel = item.scheduleLabel || new Date(item.targetTimestamp).toLocaleString(getLocale());
+                const modeBadge = item.repeatMode === 'loop' ? '🔁 En boucle (réveil)' : '1️⃣ Une fois';
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-black/25 border border-white/15 rounded-2xl px-3.5 py-2.5">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs sm:text-sm font-bold text-white truncate">
+                                🎁 ${escapeHtml(giftName)} <span class="text-amber-300 font-semibold">(${giftStars}/5 ★)</span>
+                            </div>
+                            <div class="text-[11px] text-amber-200/85 truncate mt-0.5">
+                                🗓️ ${escapeHtml(whenLabel)} • <span class="font-bold text-white/90">${escapeHtml(modeBadge)}</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="deleteScheduledNotification('${escapeHtml(item.id)}')"
+                                class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-rose-200 shrink-0">
+                            🗑️ ${escapeHtml(t.deleteOne)}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteScheduledNotification(schedId) {
+            if (activeRingingAlarm && activeRingingAlarm.id === schedId) {
+                stopRingingAlarm();
+            }
+            if (!Array.isArray(state.scheduledNotifications)) return;
+            const beforeLen = state.scheduledNotifications.length;
+            state.scheduledNotifications = state.scheduledNotifications.filter((n) => n.id !== schedId);
+            if (state.scheduledNotifications.length !== beforeLen) {
+                saveState();
+                renderScheduledNotificationsList();
+                showToast(getLangStrings().deletedOneToast, '🗑️');
+            }
+        }
+
+        function clearAllScheduledNotifications() {
+            stopRingingAlarm();
+            if (!Array.isArray(state.scheduledNotifications) || state.scheduledNotifications.length === 0) return;
+            state.scheduledNotifications = [];
+            saveState();
+            renderScheduledNotificationsList();
+            showToast(getLangStrings().deletedAllToast, '🗑️');
+        }
 
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    state = { ...state, ...parsed };
+                    state = {
+                        ...state,
+                        ...parsed
+                    };
                     if (!Array.isArray(state.gifts) || state.gifts.length === 0) {
                         state.gifts = [...DEFAULT_GIFTS];
+                    }
+                    if (!Array.isArray(state.scheduledNotifications)) {
+                        state.scheduledNotifications = [];
                     }
                     if (!Array.isArray(state.recipients) || state.recipients.length === 0) {
                         state.recipients = ['Maman', 'Lucas', 'Chloé'];
@@ -1596,7 +2165,7 @@
         }
 
         /* =====================================================================
-           ÉTOILES (1 À 5) & TRI AUTOMATIQUE (SANS TOAST AU CHANGEMENT D'ÉTOILES)
+           ÉTOILES (1 À 5), TRI AUTOMATIQUE & NOTIFICATION PAR CADEAU
            ===================================================================== */
         const STAR_DESCRIPTIONS = {
             1: '1 étoile — Petit bonus sympa',
@@ -1643,90 +2212,248 @@
             return 'me';
         }
 
-        function handleAddGift(event) {
-            event.preventDefault();
-            const nameInput = document.getElementById('gift-name');
-            const urlInput = document.getElementById('gift-url');
-            const priceInput = document.getElementById('gift-price');
-            const categoryInput = document.getElementById('gift-category');
-            const noteInput = document.getElementById('gift-note');
+        function formatFrenchDayAndDate(dateStr, timeStr) {
+            if (!dateStr) return '';
+            const [y, m, d] = dateStr.split('-').map(Number);
+            if (!y || !m || !d) return dateStr;
+            const [hh, mm] = (timeStr || '09:00').split(':').map(Number);
+            const locale = getLocale();
+            const dt = new Date(y, m - 1, d, isNaN(hh) ? 9 : hh, isNaN(mm) ? 0 : mm);
+            const dayName = dt.toLocaleDateString(locale, { weekday: 'long' });
+            const formattedDay = dayName.charAt(0).toUpperCase() + dayName.slice(1);
+            const fullDate = dt.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const hm = `${String(isNaN(hh) ? 9 : hh).padStart(2, '0')}:${String(isNaN(mm) ? 0 : mm).padStart(2, '0')}`;
+            return `${formattedDay} ${fullDate} • ${hm}`;
+        }
 
-            const name = nameInput.value.trim();
-            if (!name) return;
+        function updateNotifDayPreview() {
+            const dateInput = document.getElementById('notif-schedule-date');
+            const timeInput = document.getElementById('notif-schedule-time');
+            const previewEl = document.getElementById('notif-day-preview');
+            if (!dateInput || !previewEl) return;
+            previewEl.textContent = `🗓️ ${formatFrenchDayAndDate(dateInput.value, timeInput ? timeInput.value : '09:00')}`;
+        }
 
-            let url = urlInput.value.trim();
-            if (url && !/^https?:\/\//i.test(url)) {
-                url = 'https://' + url;
+        function openGiftNotifModal(gift) {
+            pendingNotificationGift = gift;
+            const modal = document.getElementById('gift-notif-modal');
+            const nameEl = document.getElementById('notif-modal-gift-name');
+            const metaEl = document.getElementById('notif-modal-gift-meta');
+            const dateInput = document.getElementById('notif-schedule-date');
+            const timeInput = document.getElementById('notif-schedule-time');
+
+            if (nameEl) nameEl.textContent = gift.name;
+            const starsText = `${'★'.repeat(gift.stars)}${'☆'.repeat(5 - gift.stars)} (${gift.stars}/5)`;
+            const t = getLangStrings();
+            const ownerText = gift.owner === 'me' ? t.myListLabel : t.otherListLabel(gift.owner);
+            if (metaEl) metaEl.textContent = `${ownerText} • ${gift.category} • ${starsText}`;
+
+            const now = new Date();
+            const defaultDate = new Date(now.getTime() + 60 * 60 * 1000);
+            const yyyy = defaultDate.getFullYear();
+            const mm = String(defaultDate.getMonth() + 1).padStart(2, '0');
+            const dd = String(defaultDate.getDate()).padStart(2, '0');
+            const hh = String(defaultDate.getHours()).padStart(2, '0');
+            const min = String(defaultDate.getMinutes()).padStart(2, '0');
+
+            if (dateInput) dateInput.value = `${yyyy}-${mm}-${dd}`;
+            if (timeInput) timeInput.value = `${hh}:${min}`;
+            setModalAlarmRepeat('once');
+            updateNotifDayPreview();
+
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeGiftNotifModal() {
+            pendingNotificationGift = null;
+            const modal = document.getElementById('gift-notif-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function buildGiftNotificationPayload(gift, scheduleLabel = '') {
+            const t = getLangStrings();
+            const ownerText = gift.owner === 'me' ? t.myListLabel : t.otherListLabel(gift.owner);
+            const priceText = (typeof gift.price === 'number' && !isNaN(gift.price)) ? `${gift.price.toFixed(2)} €` : '';
+            const title = t.notifTitle(gift.name);
+            const body = t.notifBody({
+                name: gift.name,
+                stars: gift.stars,
+                scheduleLabel,
+                ownerText,
+                note: gift.note || '',
+                priceText
+            });
+            return { title, body };
+        }
+
+        async function dispatchSystemOrAppNotification(gift, scheduleLabel = '') {
+            const { title, body } = buildGiftNotificationPayload(gift, scheduleLabel);
+
+            if (typeof window.envoyerVraieNotifTelephone === 'function') {
+                try {
+                    await window.envoyerVraieNotifTelephone(title, body);
+                } catch (e) {
+                    // Ignorer les erreurs d'envoi
+                }
+            }
+            showToast(getLangStrings().notifSentToast(gift.name), '🔔');
+        }
+
+        function downloadGiftCalendarEvent() {
+            if (!pendingNotificationGift) return;
+            const dateInput = document.getElementById('notif-schedule-date');
+            const timeInput = document.getElementById('notif-schedule-time');
+            const dateVal = dateInput && dateInput.value ? dateInput.value : '';
+            const timeVal = timeInput && timeInput.value ? timeInput.value : '09:00';
+            if (!dateVal) return;
+
+            const [y, m, d] = dateVal.split('-');
+            const [hh, mm] = timeVal.split(':');
+            const dtStart = `${y}${m}${d}T${String(hh || '09').padStart(2, '0')}${String(mm || '00').padStart(2, '0')}00`;
+
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//WishFlow//FR',
+                'BEGIN:VEVENT',
+                `UID:${pendingNotificationGift.id}@wishflow`,
+                `DTSTAMP:${dtStart}`,
+                `DTSTART:${dtStart}`,
+                `SUMMARY:WishFlow : ${pendingNotificationGift.name.replace(/,/g, ' ')}`,
+                `DESCRIPTION:Cadeau (${pendingNotificationGift.stars}/5 étoiles)${pendingNotificationGift.url ? ' - ' + pendingNotificationGift.url : ''}`,
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `wishflow-${pendingNotificationGift.id}.ics`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        async function confirmSendGiftNotification() {
+            if (!pendingNotificationGift) {
+                closeGiftNotifModal();
+                return;
+            }
+            const giftToNotify = pendingNotificationGift;
+            const dateInput = document.getElementById('notif-schedule-date');
+            const timeInput = document.getElementById('notif-schedule-time');
+            const dateStr = dateInput ? dateInput.value : '';
+            const timeStr = timeInput ? timeInput.value : '09:00';
+            const repeatMode = pendingAlarmRepeatMode === 'loop' ? 'loop' : 'once';
+
+            closeGiftNotifModal();
+
+            if (!dateStr) {
+                if (repeatMode === 'loop') {
+                    const loopItem = {
+                        id: 'sched-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                        gift: giftToNotify,
+                        targetTimestamp: Date.now(),
+                        scheduleLabel: 'Réveil en boucle',
+                        repeatMode: 'loop',
+                        lastRingAt: Date.now()
+                    };
+                    if (!Array.isArray(state.scheduledNotifications)) state.scheduledNotifications = [];
+                    state.scheduledNotifications.push(loopItem);
+                    saveState();
+                    renderScheduledNotificationsList();
+                    await dispatchSystemOrAppNotification(giftToNotify, '🔁 En boucle (réveil)');
+                    triggerLoopingAlarmAlert(loopItem);
+                } else {
+                    await dispatchSystemOrAppNotification(giftToNotify);
+                }
+                return;
             }
 
-            const priceVal = parseFloat(priceInput.value);
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const [hh, mm] = (timeStr || '09:00').split(':').map(Number);
+            const targetTimestamp = new Date(y, m - 1, d, isNaN(hh) ? 9 : hh, isNaN(mm) ? 0 : mm, 0).getTime();
+            const scheduleLabel = formatFrenchDayAndDate(dateStr, timeStr);
 
-            const newGift = {
-                id: 'g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                owner: getCurrentOwnerKey(),
-                name: name,
-                url: url,
-                price: isNaN(priceVal) ? null : priceVal,
-                category: categoryInput.value,
-                note: noteInput.value.trim(),
-                stars: state.selectedFormStars,
-                acquired: false,
-                createdAt: Date.now()
-            };
+            if (typeof window.envoyerVraieNotifTelephone === 'function' && 'Notification' in window && Notification.permission === 'default') {
+                try {
+                    await Notification.requestPermission();
+                } catch (e) {}
+            }
 
-            state.gifts.push(newGift);
+            if (targetTimestamp <= Date.now()) {
+                if (repeatMode === 'loop') {
+                    const loopItem = {
+                        id: 'sched-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                        gift: giftToNotify,
+                        targetTimestamp: targetTimestamp,
+                        scheduleLabel: scheduleLabel,
+                        repeatMode: 'loop',
+                        lastRingAt: Date.now()
+                    };
+                    if (!Array.isArray(state.scheduledNotifications)) state.scheduledNotifications = [];
+                    state.scheduledNotifications.push(loopItem);
+                    saveState();
+                    renderScheduledNotificationsList();
+                    await dispatchSystemOrAppNotification(giftToNotify, `${scheduleLabel} • 🔁 En boucle`);
+                    triggerLoopingAlarmAlert(loopItem);
+                } else {
+                    await dispatchSystemOrAppNotification(giftToNotify, scheduleLabel);
+                }
+                return;
+            }
+
+            if (!Array.isArray(state.scheduledNotifications)) {
+                state.scheduledNotifications = [];
+            }
+
+            state.scheduledNotifications.push({
+                id: 'sched-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                gift: giftToNotify,
+                targetTimestamp: targetTimestamp,
+                scheduleLabel: scheduleLabel,
+                repeatMode: repeatMode,
+                lastRingAt: 0
+            });
             saveState();
-
-            nameInput.value = '';
-            urlInput.value = '';
-            priceInput.value = '';
-            noteInput.value = '';
-            setFormStars(5);
-
-            renderGiftsList();
+            renderScheduledNotificationsList();
+            showToast(getLangStrings().notifScheduledToast(scheduleLabel), repeatMode === 'loop' ? '🔁' : '⏰');
         }
 
-        function updateGiftStars(giftId, newStars) {
-            const gift = state.gifts.find(g => g.id === giftId);
-            if (!gift) return;
-            gift.stars = newStars;
-            saveState();
-            renderGiftsList();
-        }
+        function processDueScheduledNotifications() {
+            if (!Array.isArray(state.scheduledNotifications) || state.scheduledNotifications.length === 0) return;
+            const now = Date.now();
+            const remaining = [];
+            let changed = false;
 
-        function toggleGiftAcquired(giftId) {
-            const gift = state.gifts.find(g => g.id === giftId);
-            if (!gift) return;
-            gift.acquired = !gift.acquired;
-            saveState();
-            renderGiftsList();
-        }
+            state.scheduledNotifications.forEach(item => {
+                if (item.targetTimestamp <= now) {
+                    if (item.repeatMode === 'loop') {
+                        const elapsedSinceLastRing = now - (item.lastRingAt || 0);
+                        if (elapsedSinceLastRing >= 8000) {
+                            item.lastRingAt = now;
+                            changed = true;
+                            dispatchSystemOrAppNotification(item.gift, `${item.scheduleLabel || ''} • 🔁 En boucle`);
+                            if (!activeRingingAlarm || activeRingingAlarm.id === item.id) {
+                                triggerLoopingAlarmAlert(item);
+                            }
+                        }
+                        remaining.push(item);
+                    } else {
+                        changed = true;
+                        dispatchSystemOrAppNotification(item.gift, item.scheduleLabel);
+                    }
+                } else {
+                    remaining.push(item);
+                }
+            });
 
-        function deleteGift(giftId) {
-            state.gifts = state.gifts.filter(g => g.id !== giftId);
-            saveState();
-            renderGiftsList();
-        }
-
-        function getCategoryEmoji(cat) {
-            const map = {
-                Tech: '🎧',
-                Mode: '👟',
-                Maison: '🕯️',
-                Loisirs: '🎮',
-                Beauté: '✨',
-                Autre: '🎁'
-            };
-            return map[cat] || '🎁';
-        }
-
-        function extractDomain(url) {
-            if (!url) return '';
-            try {
-                const u = new URL(url);
-                return u.hostname.replace(/^www\./, '');
-            } catch (e) {
-                return 'Lien externe';
+            if (changed) {
+                state.scheduledNotifications = remaining;
+                saveState();
+                renderScheduledNotificationsList();
             }
         }
 
@@ -1826,15 +2553,30 @@
                                     ` : ''}
 
                                     ${gift.url ? `
-                                        <div class="mt-2.5">
+                                        <div class="mt-2.5 flex flex-wrap items-center gap-2">
                                             <a href="${escapeHtml(gift.url)}" target="_blank" rel="noopener noreferrer"
                                                class="liquid-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white">
                                                 <span>🔗</span>
                                                 <span>Voir sur ${escapeHtml(domain)}</span>
                                                 <span class="text-white/60">↗</span>
                                             </a>
+                                            <button type="button" onclick="openGiftAlarmById('${gift.id}')"
+                                                    title="Programmer ou reprogrammer une alarme pour cet objet"
+                                                    class="liquid-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-200">
+                                                <span>⏰</span>
+                                                <span>Alarme</span>
+                                            </button>
                                         </div>
-                                    ` : ''}
+                                    ` : `
+                                        <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                                            <button type="button" onclick="openGiftAlarmById('${gift.id}')"
+                                                    title="Programmer ou reprogrammer une alarme pour cet objet"
+                                                    class="liquid-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-200">
+                                                <span>⏰</span>
+                                                <span>Alarme</span>
+                                            </button>
+                                        </div>
+                                    `}
                                 </div>
                             </div>
 
@@ -1923,11 +2665,81 @@
         }
 
         /* =====================================================================
+           SERVICE WORKER (BLOB) & VRAIE NOTIFICATION TÉLÉPHONE
+           ===================================================================== */
+        (function initMobilePushServiceWorker() {
+            let swRegistration = null;
+
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    self.addEventListener('install', () => self.skipWaiting());
+                    self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+                    self.addEventListener('notificationclick', (event) => {
+                        event.notification.close();
+                        event.waitUntil(
+                            clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+                                if (clientList.length > 0) {
+                                    return clientList[0].focus();
+                                }
+                                return clients.openWindow('./');
+                            })
+                        );
+                    });
+                `;
+
+                try {
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+
+                    navigator.serviceWorker.register(swUrl).then((reg) => {
+                        swRegistration = reg;
+                    }).catch(() => {});
+                } catch (e) {
+                    // Ignorer si l'environnement bloque la création de Blob/Worker
+                }
+            }
+
+            window.envoyerVraieNotifTelephone = async function(titre, message) {
+                if (!('Notification' in window)) return false;
+
+                try {
+                    if (Notification.permission === 'default') {
+                        const permission = await Notification.requestPermission();
+                        if (permission !== 'granted') return false;
+                    }
+
+                    if (Notification.permission !== 'granted') return false;
+
+                    const iconUrl = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%2314080e'/%3E%3Ccircle cx='96' cy='96' r='58' fill='%23e50914'/%3E%3Cpath d='M96 58l11 22 25 3.5-18 17.5 4.2 24.5L96 114l-22.2 11.5 4.2-24.5-18-17.5 25-3.5z' fill='%23fbbf24'/%3E%3C/svg%3E";
+
+                    if (swRegistration && typeof swRegistration.showNotification === 'function') {
+                        await swRegistration.showNotification(titre, {
+                            body: message,
+                            icon: iconUrl,
+                            badge: iconUrl,
+                            vibrate: [120, 60, 120]
+                        });
+                        return true;
+                    }
+
+                    new Notification(titre, {
+                        body: message,
+                        icon: iconUrl
+                    });
+                    return true;
+                } catch (err) {
+                    return false;
+                }
+            };
+        })();
+
+        /* =====================================================================
            INITIALISATION
            ===================================================================== */
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
             setSeasonTheme(state.theme);
+            applyLanguageUI();
             renderSeasonCountdown();
             renderFormStarPicker();
             renderBirthdayUI();
@@ -1935,7 +2747,104 @@
             initNativeAudioListeners();
             animateSeasonCanvas();
             startSplashSequence();
+            processDueScheduledNotifications();
+            setInterval(processDueScheduledNotifications, 3000);
         });
+
+        /* =====================================================================
+           GESTION DES CADEAUX & UTILITAIRES D'AFFICHAGE
+           ===================================================================== */
+        function handleAddGift(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('gift-name');
+            const urlInput = document.getElementById('gift-url');
+            const priceInput = document.getElementById('gift-price');
+            const categoryInput = document.getElementById('gift-category');
+            const noteInput = document.getElementById('gift-note');
+
+            const name = nameInput ? nameInput.value.trim() : '';
+            if (!name) return;
+
+            let url = urlInput ? urlInput.value.trim() : '';
+            if (url && !/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            const rawPrice = priceInput ? parseFloat(priceInput.value) : NaN;
+            const price = !isNaN(rawPrice) && rawPrice >= 0 ? rawPrice : null;
+            const category = categoryInput ? categoryInput.value : 'Autre';
+            const note = noteInput ? noteInput.value.trim() : '';
+            const stars = Math.min(5, Math.max(1, Number(state.selectedFormStars) || 5));
+
+            const newGift = {
+                id: 'g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                owner: getCurrentOwnerKey(),
+                name,
+                url,
+                price,
+                category,
+                note,
+                stars,
+                acquired: false,
+                createdAt: Date.now()
+            };
+
+            state.gifts.unshift(newGift);
+            saveState();
+            renderGiftsList();
+
+            if (nameInput) nameInput.value = '';
+            if (urlInput) urlInput.value = '';
+            if (priceInput) priceInput.value = '';
+            if (noteInput) noteInput.value = '';
+            setFormStars(5);
+
+            openGiftNotifModal(newGift);
+        }
+
+        function updateGiftStars(giftId, newStars) {
+            const gift = state.gifts.find(g => g.id === giftId);
+            if (!gift) return;
+            gift.stars = Math.min(5, Math.max(1, Number(newStars) || 1));
+            saveState();
+            renderGiftsList();
+        }
+
+        function toggleGiftAcquired(giftId) {
+            const gift = state.gifts.find(g => g.id === giftId);
+            if (!gift) return;
+            gift.acquired = !gift.acquired;
+            saveState();
+            renderGiftsList();
+        }
+
+        function deleteGift(giftId) {
+            state.gifts = state.gifts.filter(g => g.id !== giftId);
+            saveState();
+            renderGiftsList();
+        }
+
+        function extractDomain(rawUrl) {
+            if (!rawUrl) return 'le lien';
+            try {
+                const parsed = new URL(rawUrl);
+                return parsed.hostname.replace(/^www\./i, '');
+            } catch (e) {
+                return rawUrl.replace(/^https?:\/\//i, '').split('/')[0] || 'le lien';
+            }
+        }
+
+        function getCategoryEmoji(category) {
+            const map = {
+                'Tech': '🎧',
+                'Mode': '👟',
+                'Maison': '🕯️',
+                'Loisirs': '🎮',
+                'Beauté': '✨',
+                'Autre': '🎁'
+            };
+            return map[category] || '🎁';
+        }
     </script>
 </body>
 </html>
