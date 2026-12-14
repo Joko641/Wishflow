@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="WishFlow">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2314080e'/%3E%3Ccircle cx='90' cy='90' r='56' fill='%23e50914'/%3E%3Cpath d='M90 54l10.5 21.5 23.5 3.4-17 16.6 4 23.5L90 107.8l-21 11.2 4-23.5-17-16.6 23.5-3.4z' fill='%23fbbf24'/%3E%3C/svg%3E">
     <meta name="theme-color" content="#14080e">
-    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22WishFlow%22%2C%22short_name%22%3A%22WishFlow%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2314080e%22%2C%22theme_color%22%3A%22%2314080e%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data:image/svg+xml,%253Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%253E%253Crect width='192' height='192' rx='42' fill='%252314080e'/%253E%253Ccircle cx='96' cy='96' r='58' fill='%2523e50914'/%253E%253Cpath d='M96 58l11 22 25 3.5-18 17.5 4.2 24.5L96 114l-22.2 11.5 4.2-24.5-18-17.5 25-3.5z' fill='%2523fbbf24'/%253E%253C/svg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image/svg+xml%22%7D%5D%7D">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22WishFlow%22%2C%22short_name%22%3A%22WishFlow%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2314080e%22%2C%22theme_color%22%3A%22%2314080e%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data:image/svg+xml,%253Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%253E%253Crect width='192' height='192' rx='42' fill='%252314080e'/%253E%253Ccircle cx='96' cy='96' r='58' fill='%2523e50914'/%253E%253Cpath d='M96 58l11 22 25 3.5-18 17.5 4.2 24.5L96 114l-22.2 11.5 4.2-24.5-18-17.5 25-3.5z' fill='%2523fbbf24'/%253E%253C/svg%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image/svg+xml%22%7D%5D%7D">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -437,7 +437,7 @@
             bottom: 24px;
             left: 50%;
             transform: translateX(-50%);
-            z-index: 120;
+            z-index: 140;
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -511,10 +511,33 @@
     <!-- Canvas des particules saisonnières -->
     <canvas id="season-canvas"></canvas>
 
+    <!-- Bannière d'alarme / réveil en boucle active -->
+    <div id="ringing-alarm-banner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[135] w-[92vw] max-w-lg">
+        <div class="modal-pop liquid-glass-panel rounded-3xl p-4 border-2 border-amber-300/80 shadow-2xl flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-amber-400/25 border border-amber-300/60 flex items-center justify-center text-2xl shrink-0">
+                    ⏰
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Réveil en boucle actif</div>
+                    <div id="ringing-alarm-title" class="text-sm sm:text-base font-extrabold text-white truncate">Alarme cadeau</div>
+                    <div id="ringing-alarm-sub" class="text-xs text-white/75 truncate">Appuyez sur Arrêter pour couper le réveil</div>
+                </div>
+            </div>
+            <button type="button" onclick="stopRingingAlarm()"
+                    class="liquid-btn liquid-btn-primary px-4 py-2.5 rounded-2xl text-xs font-extrabold shrink-0">
+                ⏹ Arrêter
+            </button>
+        </div>
+    </div>
+
+    <!-- Conteneur de notifications toast -->
+    <div id="toast-container"></div>
+
     <!-- Conteneur principal -->
     <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 pb-24">
 
-        <!-- En-tête : Logo étoile + Nom + Compte à rebours + Musique + Thèmes -->
+        <!-- En-tête : Logo étoile + Nom + Compte à rebours + Musique + Paramètres + Thèmes -->
         <header class="liquid-glass-panel rounded-3xl p-4 sm:p-5 mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div class="flex items-center">
                 <div class="flex items-center gap-3.5">
@@ -852,8 +875,8 @@
 
     </div>
 
-    <!-- Modale de demande d'envoi de notification dédiée à l'objet ajouté -->
-    <div id="gift-notif-modal" class="hidden fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
+    <!-- Modale de demande d'envoi de notification / alarme dédiée à l'objet -->
+    <div id="gift-notif-modal" class="hidden fixed inset-0 z-[115] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
         <div class="modal-pop liquid-glass-panel w-full max-w-md rounded-3xl p-5 sm:p-6 space-y-4 border border-white/30">
             <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3">
@@ -862,7 +885,7 @@
                     </div>
                     <div>
                         <h3 class="text-base sm:text-lg font-extrabold leading-tight">Envoyer une notification ?</h3>
-                        <p class="text-xs text-white/70 mt-0.5">Notification dédiée à cet objet</p>
+                        <p class="text-xs text-white/70 mt-0.5">Choisissez le jour, la date, l'heure et le mode</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeGiftNotifModal()" class="liquid-btn px-2.5 py-1 rounded-xl text-xs text-white/80">
@@ -875,7 +898,123 @@
                 <div id="notif-modal-gift-meta" class="text-xs text-white/75"></div>
             </div>
 
-            <!-- Modale Affiche de Partage (Mode Anniversaire - Que pour moi) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="notif-schedule-date" class="block text-xs font-semibold text-white/80 mb-1">
+                        📅 Date
+                    </label>
+                    <input type="date" id="notif-schedule-date" onchange="updateNotifDayPreview()"
+                           class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm">
+                </div>
+                <div>
+                    <label for="notif-schedule-time" class="block text-xs font-semibold text-white/80 mb-1">
+                        🕒 Heure
+                    </label>
+                    <input type="time" id="notif-schedule-time" onchange="updateNotifDayPreview()"
+                           class="liquid-input w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 bg-black/20 border border-white/15 rounded-2xl px-3.5 py-2.5">
+                <span id="notif-day-preview" class="text-xs font-bold text-amber-200"></span>
+                <button type="button" onclick="downloadGiftCalendarEvent()"
+                        class="liquid-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-white/90 shrink-0">
+                    📆 .ics
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="alarm-repeat-once-btn" onclick="setModalAlarmRepeat('once')"
+                        class="liquid-btn liquid-btn-active py-2.5 px-3 rounded-xl text-xs font-bold">
+                    1️⃣ Une fois
+                </button>
+                <button type="button" id="alarm-repeat-loop-btn" onclick="setModalAlarmRepeat('loop')"
+                        class="liquid-btn py-2.5 px-3 rounded-xl text-xs font-bold">
+                    🔁 En boucle (réveil)
+                </button>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-1">
+                <button type="button" onclick="closeGiftNotifModal()"
+                        class="liquid-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-white/85">
+                    Non merci
+                </button>
+                <button type="button" onclick="confirmSendGiftNotification()"
+                        class="liquid-btn liquid-btn-primary px-4 py-2.5 rounded-2xl text-xs sm:text-sm">
+                    🔔 Valider
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Paramètres (Langue + Web Push + Notifications planifiées) -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-[125] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+        <div class="modal-pop liquid-glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 space-y-5 border border-white/30 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 border-b border-white/15 pb-3.5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-2xl shrink-0">
+                        ⚙️
+                    </div>
+                    <div>
+                        <h3 id="settings-modal-title" class="text-base sm:text-lg font-extrabold leading-tight">Paramètres</h3>
+                        <p id="settings-modal-subtitle" class="text-xs text-white/70 mt-0.5">Langue des notifications & rappels planifiés</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSettingsModal()" class="liquid-btn px-2.5 py-1 rounded-xl text-xs font-bold text-white/85">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <label id="settings-language-label" for="app-language-select" class="block text-xs sm:text-sm font-bold text-amber-200">
+                    🌍 Langue de l'application et des notifications
+                </label>
+                <select id="app-language-select" onchange="setAppLanguage(this.value)"
+                        class="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm bg-slate-900/80">
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="it">🇮🇹 Italiano</option>
+                </select>
+                <p id="settings-language-hint" class="text-[11px] text-white/65"></p>
+            </div>
+
+            <div class="rounded-2xl bg-black/25 border border-white/15 p-3.5 flex items-center justify-between gap-3 text-xs">
+                <div>
+                    <div class="font-bold text-white/90">📡 Web Push (app fermée)</div>
+                    <div class="text-[11px] text-white/65 mt-0.5">Export Calendrier (.ics) inclus pour alertes même app fermée</div>
+                </div>
+                <span id="webpush-status-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-amber-200 shrink-0">
+                    Vérification...
+                </span>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <h4 id="settings-scheduled-title" class="text-xs sm:text-sm font-extrabold text-white">⏰ Notifications planifiées</h4>
+                        <span id="settings-scheduled-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/15 border border-white/20">0</span>
+                    </div>
+                    <button type="button" id="clear-all-scheduled-btn" onclick="clearAllScheduledNotifications()"
+                            class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-rose-200">
+                        <span id="clear-all-scheduled-label">Tout supprimer</span>
+                    </button>
+                </div>
+
+                <div id="scheduled-notifications-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="flex justify-end pt-2 border-t border-white/15">
+                <button type="button" id="settings-close-btn" onclick="closeSettingsModal()"
+                        class="liquid-btn liquid-btn-primary px-4 py-2 rounded-2xl text-xs sm:text-sm">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Affiche de Partage (Mode Anniversaire - Que pour moi) -->
     <div id="birthday-poster-modal" class="hidden fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md overflow-y-auto">
         <div class="modal-pop liquid-glass-panel w-full max-w-3xl rounded-3xl p-4 sm:p-6 space-y-4 border border-white/30 my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
@@ -1298,8 +1437,20 @@
         /* =====================================================================
            PARAMÈTRES & GESTION DES NOTIFICATIONS / ALARMES PLANIFIÉES
            ===================================================================== */
+        function updateWebPushStatusBadge() {
+            const badge = document.getElementById('webpush-status-badge');
+            if (!badge) return;
+            const hasPush = ('serviceWorker' in navigator) && ('PushManager' in window);
+            if (hasPush) {
+                badge.textContent = 'PushManager prêt';
+            } else {
+                badge.textContent = 'Rappels locaux';
+            }
+        }
+
         function openSettingsModal() {
             applyLanguageUI();
+            updateWebPushStatusBadge();
             renderScheduledNotificationsList();
             const modal = document.getElementById('settings-modal');
             if (modal) modal.classList.remove('hidden');
@@ -3498,6 +3649,7 @@
             bindPosterModalEventsOnce();
             setSeasonTheme(state.theme);
             applyLanguageUI();
+            updateWebPushStatusBadge();
             renderSeasonCountdown();
             renderFormStarPicker();
             renderBirthdayUI();
