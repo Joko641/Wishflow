@@ -875,167 +875,167 @@
                 <div id="notif-modal-gift-meta" class="text-xs text-white/75"></div>
             </div>
 
-            <div class="bg-white/5 border border-white/15 rounded-2xl p-3.5 space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label for="notif-schedule-date" class="block text-[11px] font-semibold text-white/80 mb-1">
-                            📅 Date de la notification
-                        </label>
-                        <input type="date" id="notif-schedule-date" onchange="updateNotifDayPreview()"
-                               class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">
-                    </div>
-                    <div>
-                        <label for="notif-schedule-time" class="block text-[11px] font-semibold text-white/80 mb-1">
-                            ⏰ Heure de la notification
-                        </label>
-                        <input type="time" id="notif-schedule-time" onchange="updateNotifDayPreview()"
-                               class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">
-                    </div>
-                </div>
-                <div class="pt-1">
-                    <span class="block text-[11px] font-semibold text-white/80 mb-1.5">
-                        🔁 Mode d'alarme
-                    </span>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" id="alarm-repeat-once-btn" onclick="setModalAlarmRepeat('once')"
-                                class="liquid-btn liquid-btn-active px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
-                            <span>1️⃣</span><span>Une fois</span>
-                        </button>
-                        <button type="button" id="alarm-repeat-loop-btn" onclick="setModalAlarmRepeat('loop')"
-                                class="liquid-btn px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
-                            <span>🔁</span><span>En boucle (réveil)</span>
-                        </button>
-                    </div>
-                </div>
-                <div class="flex items-center justify-between gap-2 text-xs">
-                    <span id="notif-day-preview" class="font-semibold text-amber-200/95"></span>
-                    <button type="button" onclick="downloadGiftCalendarEvent()"
-                            class="liquid-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-white/90 shrink-0">
-                        📆 Calendrier (.ics)
-                    </button>
-                </div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-1">
-                <button type="button" onclick="closeGiftNotifModal()"
-                        class="liquid-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-white/85">
-                    Non merci
-                </button>
-                <button type="button" id="confirm-send-gift-notif-btn" onclick="confirmSendGiftNotification()"
-                        class="liquid-btn liquid-btn-primary px-4 py-2.5 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2">
-                    <span>🔔</span>
-                    <span>Planifier / Envoyer</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Conteneur de notifications -->
-    <div id="toast-container"></div>
-
-    <!-- Bannière / Alerte Réveil en boucle -->
-    <div id="ringing-alarm-banner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[125] w-[94vw] max-w-lg">
-        <div class="modal-pop liquid-glass-panel rounded-3xl p-4 sm:p-5 border-2 border-amber-300/80 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-black/55">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-12 h-12 rounded-2xl bg-amber-400/25 border border-amber-300/60 flex items-center justify-center text-2xl shrink-0 animate-bounce">
-                    ⏰
-                </div>
-                <div class="min-w-0">
-                    <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-                        🔁 Réveil en boucle actif
-                    </div>
-                    <div id="ringing-alarm-title" class="text-sm sm:text-base font-extrabold text-white truncate mt-0.5"></div>
-                    <div id="ringing-alarm-sub" class="text-xs text-white/75 truncate"></div>
-                </div>
-            </div>
-            <button type="button" onclick="stopRingingAlarm()"
-                    class="liquid-btn liquid-btn-primary px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold shrink-0 flex items-center justify-center gap-1.5">
-                <span>⏹️</span>
-                <span>Arrêter l'alarme</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- Modale Paramètres : Langue & Gestion des notifications planifiées -->
-    <div id="settings-modal" class="hidden fixed inset-0 z-[115] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-        <div class="modal-pop liquid-glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 space-y-5 border border-white/30 max-h-[88vh] overflow-y-auto">
-            <div class="flex items-center justify-between gap-3 border-b border-white/15 pb-3.5">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-xl shrink-0">
-                        ⚙️
-                    </div>
-                    <div>
-                        <h3 id="settings-modal-title" class="text-base sm:text-lg font-extrabold leading-tight">Paramètres</h3>
-                        <p id="settings-modal-subtitle" class="text-xs text-white/70 mt-0.5">Langue des notifications & rappels planifiés</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeSettingsModal()" class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-white/85">
-                    ✕
-                </button>
-            </div>
-
-            <!-- Choix de la langue -->
-            <div class="bg-white/5 border border-white/15 rounded-2xl p-4 space-y-2.5">
-                <label for="app-language-select" id="settings-language-label" class="block text-xs sm:text-sm font-bold text-amber-300">
-                    🌍 Langue de l'application et des notifications
-                </label>
-                <select id="app-language-select" onchange="setAppLanguage(this.value)"
-                        class="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm bg-slate-900/75 font-semibold">
-                    <option value="fr">🇫🇷 Français</option>
-                    <option value="en">🇬🇧 English</option>
-                    <option value="es">🇪🇸 Español</option>
-                    <option value="de">🇩🇪 Deutsch</option>
-                    <option value="it">🇮🇹 Italiano</option>
-                </select>
-                <p id="settings-language-hint" class="text-[11px] text-white/70">
-                    Les notifications incluront toutes les infos de l'objet (nom, étoiles, jour, date, heure et rappel d'achat).
-                </p>
-            </div>
-
-            <!-- Gestion des notifications planifiées -->
-            <div class="bg-white/5 border border-white/15 rounded-2xl p-4 space-y-3">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <div class="flex items-center gap-2">
-                        <span id="settings-scheduled-title" class="text-xs sm:text-sm font-bold text-amber-300">
-                            ⏰ Notifications planifiées
-                        </span>
-                        <span id="settings-scheduled-count" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-white/15 border border-white/20">
-                            0
-                        </span>
-                    </div>
-                    <button type="button" id="clear-all-scheduled-btn" onclick="clearAllScheduledNotifications()"
-                            class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-rose-200 flex items-center gap-1.5">
-                        <span>🗑️</span>
-                        <span id="clear-all-scheduled-label">Tout supprimer</span>
-                    </button>
-                </div>
-
-                <div id="scheduled-notifications-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
-            </div>
-
-            <div class="flex justify-end pt-1">
-                <button type="button" onclick="closeSettingsModal()" id="settings-close-btn"
-                        class="liquid-btn liquid-btn-primary px-5 py-2.5 rounded-2xl text-xs sm:text-sm">
-                    Fermer
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modale Affiche de Partage (Mode Anniversaire - Que pour moi) -->
+            <!-- Modale Affiche de Partage (Mode Anniversaire - Que pour moi) -->
     <div id="birthday-poster-modal" class="hidden fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md overflow-y-auto">
-        <div class="modal-pop liquid-glass-panel w-full max-w-2xl rounded-3xl p-4 sm:p-6 space-y-4 border border-white/30 my-auto max-h-[92vh] overflow-y-auto">
-            <div class="flex items-center justify-between gap-3 border-b border-white/15 pb-3">
+        <div class="modal-pop liquid-glass-panel w-full max-w-3xl rounded-3xl p-4 sm:p-6 space-y-4 border border-white/30 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">🎟️</span>
                     <div>
-                        <h3 class="text-base sm:text-lg font-extrabold leading-tight">Affiche de ma liste d'anniversaire</h3>
-                        <p class="text-xs text-white/70">Aperçu dynamique selon votre thème et vos cadeaux</p>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="text-base sm:text-lg font-extrabold leading-tight">Liste prête • Affiche d'anniversaire</h3>
+                            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200">
+                                ✓ Liste prête
+                            </span>
+                        </div>
+                        <p class="text-xs text-white/70">Aperçu en direct ou modifiez chaque détail avant de partager</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeBirthdayPosterModal()" class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-white/85">
-                    ✕
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="toggle-poster-editor-btn" onclick="togglePosterEditor()"
+                            class="liquid-btn px-3.5 py-2 rounded-2xl text-xs font-bold text-amber-200 flex items-center gap-1.5">
+                        <span>✏️</span>
+                        <span id="toggle-poster-editor-label">Modifier l'affiche</span>
+                    </button>
+                    <button type="button" onclick="closeBirthdayPosterModal()" class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-white/85">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- Éditeur complet de l'affiche et de la liste à partager -->
+            <div id="birthday-poster-editor" class="hidden rounded-3xl bg-black/30 border border-white/20 p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                    <div class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
+                        <span>🛠️</span>
+                        <span>Éditeur détaillé de la liste & de l'affiche</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="applyPosterEditsToMainWishlist()"
+                                class="liquid-btn px-3 py-1.5 rounded-xl text-[11px] font-bold text-emerald-200">
+                            💾 Appliquer aussi à ma vraie liste
+                        </button>
+                        <button type="button" onclick="resetPosterDraftFromMainList()"
+                                class="liquid-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold text-white/80">
+                            ↺ Réinitialiser depuis ma liste
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Textes principaux de l'affiche -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="poster-edit-badge" class="block text-[11px] font-semibold text-white/80 mb-1">
+                            🏷️ Badge supérieur
+                        </label>
+                        <input type="text" id="poster-edit-badge" oninput="updatePosterMetaField('badgeText', this.value)"
+                               class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="poster-edit-title" class="block text-[11px] font-semibold text-white/80 mb-1">
+                            📌 Grand titre de l'affiche
+                        </label>
+                        <input type="text" id="poster-edit-title" oninput="updatePosterMetaField('titleText', this.value)"
+                               class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="poster-edit-subtitle" class="block text-[11px] font-semibold text-white/80 mb-1">
+                            📝 Sous-titre / message d'intro
+                        </label>
+                        <input type="text" id="poster-edit-subtitle" oninput="updatePosterMetaField('subtitleText', this.value)"
+                               class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="poster-edit-footer" class="block text-[11px] font-semibold text-white/80 mb-1">
+                            💌 Mot de fin / pied de page
+                        </label>
+                        <input type="text" id="poster-edit-footer" placeholder="Ex: Merci d'avance à tous ❤️"
+                               oninput="updatePosterMetaField('footerText', this.value)"
+                               class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">
+                    </div>
+                </div>
+
+                <!-- Style visuel, couleur d'accent et affichage des éléments -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white/5 border border-white/10 rounded-2xl p-3.5">
+                    <div>
+                        <label for="poster-edit-style" class="block text-[11px] font-semibold text-white/80 mb-1">
+                            🎨 Ambiance visuelle de l'affiche
+                        </label>
+                        <select id="poster-edit-style" onchange="updatePosterMetaField('stylePreset', this.value)"
+                                class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-900/80">
+                            <option value="auto">✨ Suivre le thème actif</option>
+                            <option value="noel">🎄 Noël Rouge & Sapin</option>
+                            <option value="printemps">🌸 Printemps Rose & Menthe</option>
+                            <option value="ete">☀️ Été Océan & Soleil</option>
+                            <option value="automne">🍂 Automne Ambre & Cuivre</option>
+                            <option value="royal">👑 Royal Violet & Or</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="poster-edit-accent" class="block text-[11px] font-semibold text-white/80 mb-1">
+                            ✨ Couleur d'accent (étoiles & badges #1)
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="color" id="poster-edit-accent" oninput="updatePosterMetaField('accentColor', this.value)"
+                                   class="w-11 h-9 rounded-xl bg-transparent border border-white/25 cursor-pointer p-0.5">
+                            <button type="button" onclick="updatePosterMetaField('accentColor', '')"
+                                    class="liquid-btn px-3 py-2 rounded-xl text-[11px] font-semibold text-white/80">
+                                Auto
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interrupteurs de visibilité de chaque détail -->
+                <div>
+                    <div class="text-[11px] font-semibold text-white/80 mb-2">👁️ Afficher ou masquer sur l'affiche :</div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="poster-vis-countdown" onclick="togglePosterVisibility('showCountdown')"
+                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
+                            ⏳ Compte à rebours
+                        </button>
+                        <button type="button" id="poster-vis-top1" onclick="togglePosterVisibility('showTop1')"
+                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
+                            👑 Favori #1
+                        </button>
+                        <button type="button" id="poster-vis-stars" onclick="togglePosterVisibility('showStars')"
+                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
+                            ★ Étoiles
+                        </button>
+                        <button type="button" id="poster-vis-price" onclick="togglePosterVisibility('showPrice')"
+                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
+                            💶 Prix
+                        </button>
+                        <button type="button" id="poster-vis-category" onclick="togglePosterVisibility('showCategory')"
+                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
+                            🏷️ Catégorie
+                        </button>
+                        <button type="button" id="poster-vis-note" onclick="togglePosterVisibility('showNote')"
+                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
+                            📝 Notes
+                        </button>
+                        <button type="button" id="poster-vis-link" onclick="togglePosterVisibility('showLink')"
+                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
+                            🔗 Liens
+                        </button>
+                        <button type="button" id="poster-vis-emojis" onclick="togglePosterVisibility('showEmojis')"
+                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
+                            😀 Emojis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Édition fine de chaque objet + ajout d'une ligne/cadeau personnalisé -->
+                <div class="space-y-2.5 pt-2 border-t border-white/10">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="text-xs font-extrabold text-amber-200">🎁 Objets de la liste (modifiables un par un)</span>
+                        <button type="button" onclick="addCustomPosterItem()"
+                                class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-amber-200">
+                            ＋ Ajouter un objet / ligne
+                        </button>
+                    </div>
+                    <div id="poster-items-editor-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+                </div>
             </div>
 
             <!-- Aperçu visuel de l'affiche -->
@@ -2538,7 +2538,55 @@
         /* =====================================================================
            PARTAGE & UTILITAIRES
            ===================================================================== */
+        let posterDraft = null;
+        let posterEditorOpen = false;
+
+        function createDefaultPosterDraft() {
+            const palette = getPosterThemePalette();
+            const sorted = getSortedMyBirthdayGifts();
+            return {
+                badgeText: `${palette.emoji} ${palette.label}`,
+                titleText: "🎂 Ma Liste d'Anniversaire",
+                subtitleText: 'Souhaits classés du plus désiré au moins pressé',
+                footerText: '',
+                stylePreset: 'auto',
+                accentColor: '',
+                visibility: {
+                    showCountdown: true,
+                    showTop1: true,
+                    showStars: true,
+                    showPrice: true,
+                    showCategory: true,
+                    showNote: true,
+                    showLink: true,
+                    showEmojis: true
+                },
+                items: sorted.map(g => ({
+                    id: g.id,
+                    name: g.name,
+                    stars: Math.min(5, Math.max(1, Number(g.stars) || 5)),
+                    price: typeof g.price === 'number' && !isNaN(g.price) ? g.price : null,
+                    category: g.category || 'Autre',
+                    note: g.note || '',
+                    url: g.url || '',
+                    included: true,
+                    createdAt: g.createdAt || Date.now()
+                }))
+            };
+        }
+
+        function ensurePosterDraft() {
+            if (!posterDraft) {
+                posterDraft = createDefaultPosterDraft();
+            }
+            return posterDraft;
+        }
+
         function getPosterThemePalette() {
+            const preset = posterDraft && posterDraft.stylePreset && posterDraft.stylePreset !== 'auto'
+                ? posterDraft.stylePreset
+                : (state.theme || 'noel');
+
             const palettes = {
                 noel: {
                     label: 'Édition Noël',
@@ -2575,9 +2623,257 @@
                     badgeBg: 'rgba(251, 146, 60, 0.22)',
                     badgeBorder: 'rgba(253, 186, 116, 0.55)',
                     canvasGrad: ['#26120a', '#852f12', '#4a1c05']
+                },
+                royal: {
+                    label: 'Édition Royal & Or',
+                    emoji: '👑',
+                    bgCss: 'linear-gradient(145deg, #1b0b38 0%, #4c1d95 50%, #78350f 100%)',
+                    accentHex: '#facc15',
+                    badgeBg: 'rgba(250, 204, 21, 0.22)',
+                    badgeBorder: 'rgba(253, 224, 71, 0.55)',
+                    canvasGrad: ['#1b0b38', '#4c1d95', '#78350f']
                 }
             };
-            return palettes[state.theme] || palettes.noel;
+            const base = palettes[preset] || palettes.noel;
+            const customAccent = posterDraft && posterDraft.accentColor ? posterDraft.accentColor : '';
+            return Object.assign({}, base, {
+                accentHex: customAccent || base.accentHex
+            });
+        }
+
+        function stripEmojisIfNeeded(text) {
+            const draft = ensurePosterDraft();
+            if (!text) return '';
+            if (draft.visibility.showEmojis) return text;
+            return text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\s{2,}/g, ' ').trim();
+        }
+
+        function syncPosterEditorInputs() {
+            const draft = ensurePosterDraft();
+            const palette = getPosterThemePalette();
+
+            const badgeInput = document.getElementById('poster-edit-badge');
+            const titleInput = document.getElementById('poster-edit-title');
+            const subInput = document.getElementById('poster-edit-subtitle');
+            const footerInput = document.getElementById('poster-edit-footer');
+            const styleSelect = document.getElementById('poster-edit-style');
+            const accentInput = document.getElementById('poster-edit-accent');
+
+            if (badgeInput) badgeInput.value = draft.badgeText;
+            if (titleInput) titleInput.value = draft.titleText;
+            if (subInput) subInput.value = draft.subtitleText;
+            if (footerInput) footerInput.value = draft.footerText;
+            if (styleSelect) styleSelect.value = draft.stylePreset || 'auto';
+            if (accentInput) accentInput.value = palette.accentHex;
+
+            const visMap = {
+                showCountdown: 'poster-vis-countdown',
+                showTop1: 'poster-vis-top1',
+                showStars: 'poster-vis-stars',
+                showPrice: 'poster-vis-price',
+                showCategory: 'poster-vis-category',
+                showNote: 'poster-vis-note',
+                showLink: 'poster-vis-link',
+                showEmojis: 'poster-vis-emojis'
+            };
+
+            Object.keys(visMap).forEach(key => {
+                const btn = document.getElementById(visMap[key]);
+                if (btn) {
+                    btn.classList.toggle('liquid-btn-active', Boolean(draft.visibility[key]));
+                }
+            });
+
+            renderPosterItemsEditorList();
+        }
+
+        function togglePosterEditor(forceOpen = null) {
+            posterEditorOpen = typeof forceOpen === 'boolean' ? forceOpen : !posterEditorOpen;
+            const editorEl = document.getElementById('birthday-poster-editor');
+            const labelEl = document.getElementById('toggle-poster-editor-label');
+            const btnEl = document.getElementById('toggle-poster-editor-btn');
+
+            if (editorEl) editorEl.classList.toggle('hidden', !posterEditorOpen);
+            if (labelEl) labelEl.textContent = posterEditorOpen ? 'Masquer l\'éditeur' : 'Modifier l\'affiche';
+            if (btnEl) btnEl.classList.toggle('liquid-btn-active', posterEditorOpen);
+
+            if (posterEditorOpen) {
+                syncPosterEditorInputs();
+            }
+        }
+
+        function updatePosterMetaField(field, value) {
+            const draft = ensurePosterDraft();
+            draft[field] = value;
+            if (field === 'stylePreset' && !draft.accentColor) {
+                const accentInput = document.getElementById('poster-edit-accent');
+                if (accentInput) accentInput.value = getPosterThemePalette().accentHex;
+            }
+            renderBirthdayPosterPreview();
+        }
+
+        function togglePosterVisibility(key) {
+            const draft = ensurePosterDraft();
+            if (!draft.visibility) draft.visibility = {};
+            draft.visibility[key] = !draft.visibility[key];
+            syncPosterEditorInputs();
+            renderBirthdayPosterPreview();
+        }
+
+        function resetPosterDraftFromMainList() {
+            posterDraft = createDefaultPosterDraft();
+            syncPosterEditorInputs();
+            renderBirthdayPosterPreview();
+            showToast('Affiche réinitialisée depuis votre liste', '↺');
+        }
+
+        function addCustomPosterItem() {
+            const draft = ensurePosterDraft();
+            draft.items.unshift({
+                id: 'pitem-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+                name: 'Nouveau souhait',
+                stars: 5,
+                price: null,
+                category: 'Autre',
+                note: '',
+                url: '',
+                included: true,
+                createdAt: Date.now()
+            });
+            renderPosterItemsEditorList();
+            renderBirthdayPosterPreview();
+        }
+
+        function updatePosterItemField(itemId, field, value) {
+            const draft = ensurePosterDraft();
+            const item = draft.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (field === 'stars') {
+                item.stars = Math.min(5, Math.max(1, Number(value) || 1));
+            } else if (field === 'price') {
+                const parsed = parseFloat(value);
+                item.price = value === '' || isNaN(parsed) || parsed < 0 ? null : parsed;
+            } else if (field === 'included') {
+                item.included = Boolean(value);
+            } else {
+                item[field] = value;
+            }
+
+            if (field === 'included' || field === 'stars') {
+                renderPosterItemsEditorList();
+            }
+            renderBirthdayPosterPreview();
+        }
+
+        function movePosterItem(itemId, direction) {
+            const draft = ensurePosterDraft();
+            const idx = draft.items.findIndex(i => i.id === itemId);
+            if (idx === -1) return;
+            const targetIdx = idx + direction;
+            if (targetIdx < 0 || targetIdx >= draft.items.length) return;
+            const [moved] = draft.items.splice(idx, 1);
+            draft.items.splice(targetIdx, 0, moved);
+            renderPosterItemsEditorList();
+            renderBirthdayPosterPreview();
+        }
+
+        function removePosterItem(itemId) {
+            const draft = ensurePosterDraft();
+            draft.items = draft.items.filter(i => i.id !== itemId);
+            renderPosterItemsEditorList();
+            renderBirthdayPosterPreview();
+        }
+
+        function applyPosterEditsToMainWishlist() {
+            const draft = ensurePosterDraft();
+            const otherGifts = state.gifts.filter(g => g.owner !== 'me');
+            const updatedMeGifts = draft.items
+                .filter(i => i.included && i.name && i.name.trim())
+                .map(i => {
+                    let cleanUrl = (i.url || '').trim();
+                    if (cleanUrl && !/^https?:\/\//i.test(cleanUrl)) {
+                        cleanUrl = 'https://' + cleanUrl;
+                    }
+                    return {
+                        id: i.id && i.id.startsWith('g-') ? i.id : ('g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5)),
+                        owner: 'me',
+                        name: i.name.trim(),
+                        url: cleanUrl,
+                        price: typeof i.price === 'number' && !isNaN(i.price) ? i.price : null,
+                        category: i.category || 'Autre',
+                        note: (i.note || '').trim(),
+                        stars: Math.min(5, Math.max(1, Number(i.stars) || 5)),
+                        acquired: false,
+                        createdAt: i.createdAt || Date.now()
+                    };
+                });
+
+            state.gifts = [...updatedMeGifts, ...otherGifts];
+            saveState();
+            renderGiftsList();
+            showToast('Modifications appliquées à votre vraie liste !', '💾');
+        }
+
+        function renderPosterItemsEditorList() {
+            const listEl = document.getElementById('poster-items-editor-list');
+            if (!listEl) return;
+            const draft = ensurePosterDraft();
+
+            if (!draft.items.length) {
+                listEl.innerHTML = `<p class="text-xs text-white/60 text-center py-3">Aucun objet. Cliquez sur « + Ajouter un objet / ligne ».</p>`;
+                return;
+            }
+
+            listEl.innerHTML = draft.items.map((item, idx) => {
+                const priceVal = typeof item.price === 'number' && !isNaN(item.price) ? item.price : '';
+                return `
+                    <div class="rounded-2xl bg-white/5 border border-white/15 p-3 space-y-2.5 ${item.included ? '' : 'opacity-55'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                                <input type="checkbox" ${item.included ? 'checked' : ''}
+                                       onchange="updatePosterItemField('${escapeHtml(item.id)}', 'included', this.checked)"
+                                       class="accent-amber-400 w-4 h-4 rounded cursor-pointer">
+                                <span>#${idx + 1} Inclure sur l'affiche</span>
+                            </label>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="movePosterItem('${escapeHtml(item.id)}', -1)"
+                                        title="Monter" class="liquid-btn px-2 py-1 rounded-lg text-xs">↑</button>
+                                <button type="button" onclick="movePosterItem('${escapeHtml(item.id)}', 1)"
+                                        title="Descendre" class="liquid-btn px-2 py-1 rounded-lg text-xs">↓</button>
+                                <button type="button" onclick="removePosterItem('${escapeHtml(item.id)}')"
+                                        title="Retirer" class="liquid-btn px-2 py-1 rounded-lg text-xs text-rose-200">✕</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input type="text" value="${escapeHtml(item.name)}" placeholder="Nom du cadeau"
+                                   oninput="updatePosterItemField('${escapeHtml(item.id)}', 'name', this.value)"
+                                   class="liquid-input sm:col-span-5 px-3 py-1.5 rounded-xl text-xs">
+                            <select onchange="updatePosterItemField('${escapeHtml(item.id)}', 'stars', this.value)"
+                                    class="liquid-input sm:col-span-3 px-2.5 py-1.5 rounded-xl text-xs bg-slate-900/80">
+                                ${[5, 4, 3, 2, 1].map(s => `<option value="${s}" ${Number(item.stars) === s ? 'selected' : ''}>${'★'.repeat(s)} (${s}/5)</option>`).join('')}
+                            </select>
+                            <input type="number" min="0" step="0.01" value="${escapeHtml(String(priceVal))}" placeholder="Prix €"
+                                   oninput="updatePosterItemField('${escapeHtml(item.id)}', 'price', this.value)"
+                                   class="liquid-input sm:col-span-2 px-2.5 py-1.5 rounded-xl text-xs">
+                            <select onchange="updatePosterItemField('${escapeHtml(item.id)}', 'category', this.value)"
+                                    class="liquid-input sm:col-span-2 px-2 py-1.5 rounded-xl text-xs bg-slate-900/80">
+                                ${['Tech', 'Mode', 'Maison', 'Loisirs', 'Beauté', 'Autre'].map(cat => `<option value="${cat}" ${item.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="text" value="${escapeHtml(item.note || '')}" placeholder="Précision / note..."
+                                   oninput="updatePosterItemField('${escapeHtml(item.id)}', 'note', this.value)"
+                                   class="liquid-input px-3 py-1.5 rounded-xl text-xs">
+                            <input type="url" value="${escapeHtml(item.url || '')}" placeholder="https://lien-du-cadeau..."
+                                   oninput="updatePosterItemField('${escapeHtml(item.id)}', 'url', this.value)"
+                                   class="liquid-input px-3 py-1.5 rounded-xl text-xs">
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function getMyBirthdayCountdownLabel() {
@@ -2605,41 +2901,72 @@
                 });
         }
 
+        function getPosterActiveItems() {
+            const draft = ensurePosterDraft();
+            return draft.items.filter(item => item.included);
+        }
+
         function buildPosterSummaryPlainText() {
-            const items = getSortedMyBirthdayGifts();
+            const draft = ensurePosterDraft();
+            const items = getPosterActiveItems();
             const palette = getPosterThemePalette();
-            const countdown = getMyBirthdayCountdownLabel();
+            const countdown = stripEmojisIfNeeded(getMyBirthdayCountdownLabel());
+            const badgeText = stripEmojisIfNeeded(draft.badgeText || `${palette.emoji} ${palette.label}`);
+            const titleText = stripEmojisIfNeeded(draft.titleText || "Ma Liste d'Anniversaire");
+
             const lines = items.map((item, idx) => {
-                const starsStr = '★'.repeat(item.stars) + '☆'.repeat(5 - item.stars);
-                const pricePart = typeof item.price === 'number' && !isNaN(item.price) ? ` — ${item.price.toFixed(2)} €` : '';
-                const notePart = item.note ? ` (${item.note})` : '';
-                const urlPart = item.url ? `\n    Lien : ${item.url}` : '';
-                return `${idx + 1}. ${item.name}${pricePart}${notePart} [${starsStr}]${urlPart}`;
+                const starsStr = draft.visibility.showStars ? ` [${'★'.repeat(item.stars)}${'☆'.repeat(5 - item.stars)}]` : '';
+                const pricePart = draft.visibility.showPrice && typeof item.price === 'number' && !isNaN(item.price) ? ` — ${item.price.toFixed(2)} €` : '';
+                const notePart = draft.visibility.showNote && item.note ? ` (${stripEmojisIfNeeded(item.note)})` : '';
+                const urlPart = draft.visibility.showLink && item.url ? `\n    Lien : ${item.url}` : '';
+                const catPart = draft.visibility.showCategory ? ` • ${stripEmojisIfNeeded(`${getCategoryEmoji(item.category)} ${item.category}`)}` : '';
+                return `${idx + 1}. ${stripEmojisIfNeeded(item.name)}${pricePart}${notePart}${catPart}${starsStr}${urlPart}`;
             });
-            return [
-                `${palette.emoji} Ma Liste d'Anniversaire — WishFlow (${palette.label})`,
-                `${countdown} • ${items.length} souhait${items.length > 1 ? 's' : ''}`,
+
+            const headerParts = [
+                `${titleText} — WishFlow (${badgeText})`,
+                draft.visibility.showCountdown ? `${countdown} • ${items.length} souhait${items.length > 1 ? 's' : ''}` : `${items.length} souhait${items.length > 1 ? 's' : ''}`
+            ];
+
+            const result = [
+                ...headerParts,
                 '',
                 lines.length ? lines.join('\n') : 'Aucun souhait ajouté pour le moment.'
-            ].join('\n');
+            ];
+
+            if (draft.visibility.showNote && draft.footerText && draft.footerText.trim()) {
+                result.push('', stripEmojisIfNeeded(draft.footerText.trim()));
+            }
+
+            return result.join('\n');
         }
 
         function buildPosterHtmlDocumentString() {
-            const items = getSortedMyBirthdayGifts();
+            const draft = ensurePosterDraft();
+            const items = getPosterActiveItems();
             const palette = getPosterThemePalette();
-            const countdown = getMyBirthdayCountdownLabel();
+            const countdown = stripEmojisIfNeeded(getMyBirthdayCountdownLabel());
+            const badgeText = stripEmojisIfNeeded(draft.badgeText || `${palette.emoji} ${palette.label}`);
+            const titleText = stripEmojisIfNeeded(draft.titleText || "Ma Liste d'Anniversaire");
+            const subtitleText = stripEmojisIfNeeded(draft.subtitleText || '');
+            const footerText = stripEmojisIfNeeded(draft.footerText || '');
+
             const cardsHtml = items.map((item, idx) => {
-                const starsStr = '★'.repeat(item.stars) + '☆'.repeat(5 - item.stars);
-                const priceText = typeof item.price === 'number' && !isNaN(item.price) ? `<span style="color:#6ee7b7;font-weight:700;">${item.price.toFixed(2)} €</span>` : '';
-                const linkText = item.url ? `<div style="margin-top:6px;"><a href="${escapeHtml(item.url)}" style="color:#fde68a;text-decoration:underline;font-size:12px;">${escapeHtml(extractDomain(item.url))}</a></div>` : '';
+                const starsStr = draft.visibility.showStars ? `<span style="color:${palette.accentHex};font-weight:800;">${'★'.repeat(item.stars)}${'☆'.repeat(5 - item.stars)} (${item.stars}/5)</span>` : '';
+                const priceText = draft.visibility.showPrice && typeof item.price === 'number' && !isNaN(item.price) ? `<div style="font-size:13px;margin-top:4px;color:#6ee7b7;font-weight:700;">${item.price.toFixed(2)} €</div>` : '';
+                const catText = draft.visibility.showCategory ? `<span style="font-size:11px;opacity:0.8;margin-left:8px;">${stripEmojisIfNeeded(`${getCategoryEmoji(item.category)} ${item.category}`)}</span>` : '';
+                const noteHtml = draft.visibility.showNote && item.note ? `<div style="font-size:13px;opacity:0.85;margin-top:4px;">${escapeHtml(stripEmojisIfNeeded(item.note))}</div>` : '';
+                const linkText = draft.visibility.showLink && item.url ? `<div style="margin-top:6px;"><a href="${escapeHtml(item.url)}" style="color:${palette.accentHex};text-decoration:underline;font-size:12px;">${escapeHtml(extractDomain(item.url))}</a></div>` : '';
+                const itemIcon = draft.visibility.showEmojis ? `${getCategoryEmoji(item.category)} ` : '';
+
                 return `
                     <div style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);border-radius:16px;padding:14px 16px;margin-bottom:10px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                            <strong>#${idx + 1} ${getCategoryEmoji(item.category)} ${escapeHtml(item.name)}</strong>
-                            <span style="color:#fbbf24;font-weight:800;">${starsStr} (${item.stars}/5)</span>
+                            <div><strong>#${idx + 1} ${itemIcon}${escapeHtml(stripEmojisIfNeeded(item.name))}</strong>${catText}</div>
+                            ${starsStr}
                         </div>
-                        ${item.note ? `<div style="font-size:13px;opacity:0.85;margin-top:4px;">${escapeHtml(item.note)}</div>` : ''}
-                        ${priceText ? `<div style="font-size:13px;margin-top:4px;">${priceText}</div>` : ''}
+                        ${noteHtml}
+                        ${priceText}
                         ${linkText}
                     </div>
                 `;
@@ -2650,14 +2977,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Liste d'Anniversaire — WishFlow</title>
+<title>${escapeHtml(titleText)} — WishFlow</title>
 </head>
 <body style="margin:0;padding:24px;font-family:Inter,system-ui,sans-serif;background:${palette.bgCss};color:#ffffff;min-height:100vh;">
   <div style="max-width:640px;margin:0 auto;background:rgba(255,255,255,0.1);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.28);border-radius:28px;padding:28px;">
-    <div style="font-size:13px;font-weight:700;opacity:0.9;">${palette.emoji} ${escapeHtml(palette.label)} • ${escapeHtml(countdown)}</div>
-    <h1 style="margin:8px 0 6px;font-size:28px;">🎂 Ma Liste d'Anniversaire</h1>
-    <p style="margin:0 0 20px;font-size:14px;opacity:0.8;">${items.length} souhait${items.length > 1 ? 's' : ''} classé${items.length > 1 ? 's' : ''} par priorité</p>
+    <div style="font-size:13px;font-weight:700;opacity:0.9;">${escapeHtml(badgeText)}${draft.visibility.showCountdown ? ` • ${escapeHtml(countdown)}` : ''}</div>
+    <h1 style="margin:8px 0 6px;font-size:28px;">${escapeHtml(titleText)}</h1>
+    ${subtitleText ? `<p style="margin:0 0 18px;font-size:14px;opacity:0.82;">${escapeHtml(subtitleText)}</p>` : '<div style="height:12px;"></div>'}
     ${cardsHtml || '<p style="opacity:0.75;">Aucun cadeau dans la liste.</p>'}
+    ${footerText ? `<p style="margin:18px 0 0;font-size:13px;opacity:0.85;text-align:center;">${escapeHtml(footerText)}</p>` : ''}
   </div>
 </body>
 </html>`;
@@ -2667,40 +2995,56 @@
             const previewEl = document.getElementById('birthday-poster-preview');
             if (!previewEl) return;
 
-            const items = getSortedMyBirthdayGifts();
+            const draft = ensurePosterDraft();
+            const items = getPosterActiveItems();
             const palette = getPosterThemePalette();
-            const countdown = getMyBirthdayCountdownLabel();
+            const countdown = stripEmojisIfNeeded(getMyBirthdayCountdownLabel());
             const topGift = items[0] || null;
+            const badgeText = stripEmojisIfNeeded(draft.badgeText || `${palette.emoji} ${palette.label}`);
+            const titleText = stripEmojisIfNeeded(draft.titleText || "Ma Liste d'Anniversaire");
+            const subtitleText = stripEmojisIfNeeded(draft.subtitleText || '');
+            const footerText = stripEmojisIfNeeded(draft.footerText || '');
 
             previewEl.style.background = palette.bgCss;
 
             const itemsHtml = items.length === 0
                 ? `<div class="rounded-2xl bg-black/25 border border-white/15 p-6 text-center text-sm text-white/75">
-                        Ajoutez des cadeaux à votre liste pour composer votre affiche d'anniversaire.
+                        Aucun cadeau sélectionné sur l'affiche. Activez ou ajoutez un objet dans l'éditeur.
                    </div>`
                 : items.map((gift, idx) => {
-                    const isTop = idx === 0;
-                    const starsText = '★'.repeat(gift.stars) + '☆'.repeat(5 - gift.stars);
-                    const hasPrice = typeof gift.price === 'number' && !isNaN(gift.price);
+                    const isTop = idx === 0 && draft.visibility.showTop1;
+                    const starsText = `${'★'.repeat(gift.stars)}${'☆'.repeat(5 - gift.stars)}`;
+                    const hasPrice = draft.visibility.showPrice && typeof gift.price === 'number' && !isNaN(gift.price);
+                    const catLabel = stripEmojisIfNeeded(`${getCategoryEmoji(gift.category)} ${gift.category}`);
+                    const itemName = stripEmojisIfNeeded(gift.name);
+                    const itemNote = stripEmojisIfNeeded(gift.note || '');
+
                     return `
-                        <div class="rounded-2xl p-3.5 sm:p-4 border ${isTop ? 'bg-white/18 border-amber-300/70 shadow-lg' : 'bg-black/25 border-white/15'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div class="rounded-2xl p-3.5 sm:p-4 border ${isTop ? 'bg-white/18 shadow-lg' : 'bg-black/25 border-white/15'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                             style="${isTop ? `border-color: ${palette.accentHex};` : ''}">
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full" style="background:${palette.badgeBg};border:1px solid ${palette.badgeBorder};color:#ffffff;">
-                                        ${isTop ? '👑 #1 Coup de cœur' : `#${idx + 1}`}
-                                    </span>
-                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/85">
-                                        ${getCategoryEmoji(gift.category)} ${escapeHtml(gift.category)}
-                                    </span>
+                                    ${draft.visibility.showTop1 ? `
+                                        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full" style="background:${palette.badgeBg};border:1px solid ${palette.accentHex};color:#ffffff;">
+                                            ${idx === 0 ? stripEmojisIfNeeded('👑 #1 Coup de cœur') : `#${idx + 1}`}
+                                        </span>
+                                    ` : ''}
+                                    ${draft.visibility.showCategory ? `
+                                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/85">
+                                            ${escapeHtml(catLabel)}
+                                        </span>
+                                    ` : ''}
                                     ${hasPrice ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200">${gift.price.toFixed(2)} €</span>` : ''}
                                 </div>
-                                <div class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(gift.name)}</div>
-                                ${gift.note ? `<div class="text-xs text-white/75 mt-0.5 truncate">${escapeHtml(gift.note)}</div>` : ''}
-                                ${gift.url ? `<div class="text-[11px] text-amber-200/90 mt-1 truncate">🔗 ${escapeHtml(extractDomain(gift.url))}</div>` : ''}
+                                <div class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(itemName)}</div>
+                                ${draft.visibility.showNote && itemNote ? `<div class="text-xs text-white/75 mt-0.5 truncate">${escapeHtml(itemNote)}</div>` : ''}
+                                ${draft.visibility.showLink && gift.url ? `<div class="text-[11px] mt-1 truncate" style="color:${palette.accentHex};">${draft.visibility.showEmojis ? '🔗 ' : ''}${escapeHtml(extractDomain(gift.url))}</div>` : ''}
                             </div>
-                            <div class="text-amber-300 font-extrabold text-xs sm:text-sm tracking-wider shrink-0">
-                                ${starsText} <span class="text-white/75 text-[11px]">(${gift.stars}/5)</span>
-                            </div>
+                            ${draft.visibility.showStars ? `
+                                <div class="font-extrabold text-xs sm:text-sm tracking-wider shrink-0" style="color:${palette.accentHex};">
+                                    ${starsText} <span class="text-white/75 text-[11px]">(${gift.stars}/5)</span>
+                                </div>
+                            ` : ''}
                         </div>
                     `;
                 }).join('');
@@ -2709,40 +3053,47 @@
                 <div class="relative z-10 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-black/30 border border-white/25 text-white">
-                            <span>${palette.emoji}</span>
-                            <span>${escapeHtml(palette.label)}</span>
+                            <span>${escapeHtml(badgeText)}</span>
                         </span>
-                        <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-black/30 border border-white/25 text-amber-200">
-                            <span>${escapeHtml(countdown)}</span>
-                        </span>
+                        ${draft.visibility.showCountdown ? `
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-black/30 border border-white/25" style="color:${palette.accentHex};">
+                                <span>${escapeHtml(countdown)}</span>
+                            </span>
+                        ` : ''}
                     </div>
 
                     <div class="pt-1">
                         <div class="text-xs uppercase tracking-widest font-bold text-white/70">WishFlow • Carte Cadeaux</div>
-                        <h4 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">🎂 Ma Liste d'Anniversaire</h4>
-                        <p class="text-xs sm:text-sm text-white/80 mt-1">
-                            ${items.length} souhait${items.length > 1 ? 's' : ''} classé${items.length > 1 ? 's' : ''} du plus désiré au moins pressé
-                        </p>
+                        <h4 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">${escapeHtml(titleText)}</h4>
+                        ${subtitleText ? `<p class="text-xs sm:text-sm text-white/80 mt-1">${escapeHtml(subtitleText)}</p>` : ''}
                     </div>
 
-                    ${topGift ? `
-                        <div class="rounded-2xl p-3.5 bg-white/15 border border-amber-300/60 flex items-center justify-between gap-3">
+                    ${topGift && draft.visibility.showTop1 ? `
+                        <div class="rounded-2xl p-3.5 bg-white/15 border flex items-center justify-between gap-3" style="border-color:${palette.accentHex};">
                             <div class="min-w-0">
-                                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">⭐ Favori numéro 1</div>
-                                <div class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(topGift.name)}</div>
+                                <div class="text-[11px] font-extrabold uppercase tracking-wider" style="color:${palette.accentHex};">${escapeHtml(stripEmojisIfNeeded('⭐ Favori numéro 1'))}</div>
+                                <div class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(stripEmojisIfNeeded(topGift.name))}</div>
                             </div>
-                            <div class="text-amber-300 text-sm font-extrabold shrink-0">${'★'.repeat(topGift.stars)}</div>
+                            ${draft.visibility.showStars ? `<div class="text-sm font-extrabold shrink-0" style="color:${palette.accentHex};">${'★'.repeat(topGift.stars)}</div>` : ''}
                         </div>
                     ` : ''}
 
                     <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
                         ${itemsHtml}
                     </div>
+
+                    ${footerText ? `
+                        <div class="pt-2 border-t border-white/15 text-center text-xs sm:text-sm font-semibold text-white/85">
+                            ${escapeHtml(footerText)}
+                        </div>
+                    ` : ''}
                 </div>
             `;
         }
 
         function openBirthdayPosterModal() {
+            posterDraft = createDefaultPosterDraft();
+            togglePosterEditor(false);
             renderBirthdayPosterPreview();
             const modal = document.getElementById('birthday-poster-modal');
             if (modal) modal.classList.remove('hidden');
@@ -2754,13 +3105,19 @@
         }
 
         async function generatePosterPngBlob() {
-            const items = getSortedMyBirthdayGifts();
+            const draft = ensurePosterDraft();
+            const items = getPosterActiveItems();
             const palette = getPosterThemePalette();
-            const countdown = getMyBirthdayCountdownLabel();
+            const countdown = stripEmojisIfNeeded(getMyBirthdayCountdownLabel());
+            const badgeText = stripEmojisIfNeeded(draft.badgeText || `${palette.emoji} ${palette.label}`);
+            const titleText = stripEmojisIfNeeded(draft.titleText || "Ma Liste d'Anniversaire");
+            const subtitleText = stripEmojisIfNeeded(draft.subtitleText || '');
+            const footerText = stripEmojisIfNeeded(draft.footerText || '');
 
             const width = 900;
             const rowHeight = 96;
-            const height = Math.max(540, 270 + Math.max(1, items.length) * rowHeight + 90);
+            const footerSpace = footerText ? 60 : 20;
+            const height = Math.max(540, 270 + Math.max(1, items.length) * rowHeight + 70 + footerSpace);
 
             const canvas = document.createElement('canvas');
             canvas.width = width;
@@ -2775,7 +3132,6 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, width, height);
 
-            // Cadre vitré
             ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.30)';
             ctx.lineWidth = 3;
@@ -2784,58 +3140,68 @@
             ctx.fill();
             ctx.stroke();
 
-            // En-tête affiche
-            ctx.fillStyle = '#fde68a';
+            ctx.fillStyle = palette.accentHex;
             ctx.font = '700 22px Inter, sans-serif';
-            ctx.fillText(`${palette.emoji} ${palette.label}  •  ${countdown}`, 76, 94);
+            const topMeta = draft.visibility.showCountdown ? `${badgeText}  •  ${countdown}` : badgeText;
+            ctx.fillText(topMeta.slice(0, 65), 76, 94);
 
             ctx.fillStyle = '#ffffff';
-            ctx.font = '800 42px Inter, sans-serif';
-            ctx.fillText("🎂 Ma Liste d'Anniversaire", 76, 148);
+            ctx.font = '800 40px Inter, sans-serif';
+            ctx.fillText(titleText.slice(0, 38), 76, 146);
 
             ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-            ctx.font = '500 22px Inter, sans-serif';
-            ctx.fillText(`WishFlow  •  ${items.length} souhait${items.length > 1 ? 's' : ''} classé${items.length > 1 ? 's' : ''} par étoiles`, 76, 186);
+            ctx.font = '500 21px Inter, sans-serif';
+            ctx.fillText((subtitleText || `WishFlow  •  ${items.length} souhait${items.length > 1 ? 's' : ''}`).slice(0, 64), 76, 184);
 
-            let y = 224;
+            let y = 222;
             if (items.length === 0) {
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
                 ctx.font = '600 24px Inter, sans-serif';
-                ctx.fillText('Aucun souhait dans la liste pour le moment.', 76, y + 40);
+                ctx.fillText('Aucun souhait sélectionné sur l\'affiche.', 76, y + 40);
+                y += rowHeight;
             } else {
                 items.forEach((gift, idx) => {
-                    const isTop = idx === 0;
-                    ctx.fillStyle = isTop ? 'rgba(251, 191, 36, 0.22)' : 'rgba(0, 0, 0, 0.28)';
-                    ctx.strokeStyle = isTop ? 'rgba(251, 191, 36, 0.85)' : 'rgba(255, 255, 255, 0.18)';
+                    const isTop = idx === 0 && draft.visibility.showTop1;
+                    ctx.fillStyle = isTop ? 'rgba(255, 255, 255, 0.18)' : 'rgba(0, 0, 0, 0.28)';
+                    ctx.strokeStyle = isTop ? palette.accentHex : 'rgba(255, 255, 255, 0.18)';
                     ctx.lineWidth = isTop ? 2.5 : 1.5;
                     ctx.beginPath();
                     ctx.roundRect(76, y, width - 152, rowHeight - 14, 20);
                     ctx.fill();
                     ctx.stroke();
 
-                    const starsStr = '★'.repeat(gift.stars) + '☆'.repeat(5 - gift.stars);
-                    const prefix = isTop ? `👑 #1  ` : `#${idx + 1}  `;
-                    const priceStr = typeof gift.price === 'number' && !isNaN(gift.price) ? ` (${gift.price.toFixed(2)} €)` : '';
+                    const prefix = draft.visibility.showTop1 ? (idx === 0 ? '#1  ' : `#${idx + 1}  `) : `${idx + 1}. `;
+                    const iconPrefix = draft.visibility.showEmojis ? `${getCategoryEmoji(gift.category)} ` : '';
+                    const priceStr = draft.visibility.showPrice && typeof gift.price === 'number' && !isNaN(gift.price) ? ` (${gift.price.toFixed(2)} €)` : '';
 
                     ctx.fillStyle = '#ffffff';
-                    ctx.font = '700 24px Inter, sans-serif';
-                    ctx.fillText(`${prefix}${gift.name}${priceStr}`.slice(0, 44), 100, y + 36);
+                    ctx.font = '700 23px Inter, sans-serif';
+                    ctx.fillText(`${prefix}${iconPrefix}${stripEmojisIfNeeded(gift.name)}${priceStr}`.slice(0, 44), 100, y + 36);
 
-                    ctx.fillStyle = palette.accentHex;
-                    ctx.font = '800 22px Inter, sans-serif';
-                    ctx.fillText(`${starsStr} ${gift.stars}/5`, width - 255, y + 36);
+                    if (draft.visibility.showStars) {
+                        const starsStr = '★'.repeat(gift.stars) + '☆'.repeat(5 - gift.stars);
+                        ctx.fillStyle = palette.accentHex;
+                        ctx.font = '800 22px Inter, sans-serif';
+                        ctx.fillText(`${starsStr} ${gift.stars}/5`, width - 255, y + 36);
+                    }
 
                     ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
                     ctx.font = '500 17px Inter, sans-serif';
                     const subInfo = [
-                        `${getCategoryEmoji(gift.category)} ${gift.category}`,
-                        gift.note || '',
-                        gift.url ? extractDomain(gift.url) : ''
+                        draft.visibility.showCategory ? stripEmojisIfNeeded(`${getCategoryEmoji(gift.category)} ${gift.category}`) : '',
+                        draft.visibility.showNote && gift.note ? stripEmojisIfNeeded(gift.note) : '',
+                        draft.visibility.showLink && gift.url ? extractDomain(gift.url) : ''
                     ].filter(Boolean).join('  •  ');
                     ctx.fillText(subInfo.slice(0, 62), 100, y + 66);
 
                     y += rowHeight;
                 });
+            }
+
+            if (footerText) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+                ctx.font = '600 21px Inter, sans-serif';
+                ctx.fillText(footerText.slice(0, 68), 76, y + 28);
             }
 
             return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
