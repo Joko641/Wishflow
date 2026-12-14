@@ -1022,6 +1022,51 @@
         </div>
     </div>
 
+    <!-- Modale Affiche de Partage (Mode Anniversaire - Que pour moi) -->
+    <div id="birthday-poster-modal" class="hidden fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md overflow-y-auto">
+        <div class="modal-pop liquid-glass-panel w-full max-w-2xl rounded-3xl p-4 sm:p-6 space-y-4 border border-white/30 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-3 border-b border-white/15 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🎟️</span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold leading-tight">Affiche de ma liste d'anniversaire</h3>
+                        <p class="text-xs text-white/70">Aperçu dynamique selon votre thème et vos cadeaux</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeBirthdayPosterModal()" class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-white/85">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Aperçu visuel de l'affiche -->
+            <div id="birthday-poster-preview" class="rounded-3xl p-5 sm:p-7 relative overflow-hidden border border-white/30 shadow-2xl transition-all"></div>
+
+            <!-- Actions de partage directes depuis le site -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
+                <button type="button" onclick="sharePosterNative()"
+                        class="liquid-btn liquid-btn-primary px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                    <span>📤</span>
+                    <span>Partager</span>
+                </button>
+                <button type="button" onclick="downloadPosterPng()"
+                        class="liquid-btn px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+                    <span>🖼️</span>
+                    <span>Image PNG</span>
+                </button>
+                <button type="button" onclick="downloadPosterHtml()"
+                        class="liquid-btn px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+                    <span>📄</span>
+                    <span>Carte HTML</span>
+                </button>
+                <button type="button" onclick="copyPosterPlainText()"
+                        class="liquid-btn px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-white/90 flex items-center justify-center gap-1.5">
+                    <span>📋</span>
+                    <span>Copier le texte</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         /* =====================================================================
            ÉTAT GLOBAL, LOCALISATION, PERSISTANCE & THÈMES SAISONNIERS
@@ -2493,30 +2538,381 @@
         /* =====================================================================
            PARTAGE & UTILITAIRES
            ===================================================================== */
-        function shareCurrentList() {
-            const currentOwner = getCurrentOwnerKey();
-            const items = state.gifts
-                .filter(g => g.owner === currentOwner)
-                .sort((a, b) => b.stars - a.stars);
+        function getPosterThemePalette() {
+            const palettes = {
+                noel: {
+                    label: 'Édition Noël',
+                    emoji: '🎄',
+                    bgCss: 'linear-gradient(145deg, #2b0912 0%, #6b141e 48%, #0e4735 100%)',
+                    accentHex: '#fbbf24',
+                    badgeBg: 'rgba(251, 191, 36, 0.22)',
+                    badgeBorder: 'rgba(253, 224, 71, 0.55)',
+                    canvasGrad: ['#2b0912', '#6b141e', '#0e4735']
+                },
+                printemps: {
+                    label: 'Édition Printemps',
+                    emoji: '🌸',
+                    bgCss: 'linear-gradient(145deg, #3a1638 0%, #832a58 50%, #1d5946 100%)',
+                    accentHex: '#f472b6',
+                    badgeBg: 'rgba(244, 114, 182, 0.22)',
+                    badgeBorder: 'rgba(249, 168, 212, 0.55)',
+                    canvasGrad: ['#3a1638', '#832a58', '#1d5946']
+                },
+                ete: {
+                    label: 'Édition Été',
+                    emoji: '☀️',
+                    bgCss: 'linear-gradient(145deg, #0b2e4c 0%, #1665a8 52%, #b45309 100%)',
+                    accentHex: '#38bdf8',
+                    badgeBg: 'rgba(56, 189, 248, 0.22)',
+                    badgeBorder: 'rgba(125, 211, 252, 0.55)',
+                    canvasGrad: ['#0b2e4c', '#1665a8', '#b45309']
+                },
+                automne: {
+                    label: 'Édition Automne',
+                    emoji: '🍂',
+                    bgCss: 'linear-gradient(145deg, #26120a 0%, #852f12 52%, #4a1c05 100%)',
+                    accentHex: '#fb923c',
+                    badgeBg: 'rgba(251, 146, 60, 0.22)',
+                    badgeBorder: 'rgba(253, 186, 116, 0.55)',
+                    canvasGrad: ['#26120a', '#852f12', '#4a1c05']
+                }
+            };
+            return palettes[state.theme] || palettes.noel;
+        }
 
+        function getMyBirthdayCountdownLabel() {
+            if (!state.myBirthdayDate) return 'Anniversaire à célébrer';
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const parts = state.myBirthdayDate.split('-');
+            if (parts.length !== 3) return 'Anniversaire';
+            const month = parseInt(parts[1], 10) - 1;
+            const day = parseInt(parts[2], 10);
+            let nextBday = new Date(today.getFullYear(), month, day);
+            if (nextBday < today) nextBday = new Date(today.getFullYear() + 1, month, day);
+            const diffDays = Math.round((nextBday - today) / (1000 * 60 * 60 * 24));
+            if (diffDays === 0) return "🎉 C'est aujourd'hui !";
+            if (diffDays === 1) return '⏳ J-1 (Demain)';
+            return `⏳ Plus que ${diffDays} jours`;
+        }
+
+        function getSortedMyBirthdayGifts() {
+            return state.gifts
+                .filter(g => g.owner === 'me')
+                .sort((a, b) => {
+                    if (b.stars !== a.stars) return b.stars - a.stars;
+                    return b.createdAt - a.createdAt;
+                });
+        }
+
+        function buildPosterSummaryPlainText() {
+            const items = getSortedMyBirthdayGifts();
+            const palette = getPosterThemePalette();
+            const countdown = getMyBirthdayCountdownLabel();
             const lines = items.map((item, idx) => {
                 const starsStr = '★'.repeat(item.stars) + '☆'.repeat(5 - item.stars);
-                return `${idx + 1}. ${item.name} [${starsStr}]${item.url ? ' - ' + item.url : ''}`;
+                const pricePart = typeof item.price === 'number' && !isNaN(item.price) ? ` — ${item.price.toFixed(2)} €` : '';
+                const notePart = item.note ? ` (${item.note})` : '';
+                const urlPart = item.url ? `\n    Lien : ${item.url}` : '';
+                return `${idx + 1}. ${item.name}${pricePart}${notePart} [${starsStr}]${urlPart}`;
             });
+            return [
+                `${palette.emoji} Ma Liste d'Anniversaire — WishFlow (${palette.label})`,
+                `${countdown} • ${items.length} souhait${items.length > 1 ? 's' : ''}`,
+                '',
+                lines.length ? lines.join('\n') : 'Aucun souhait ajouté pour le moment.'
+            ].join('\n');
+        }
 
-            const shareText = `🎁 Ma liste WishFlow :\n\n${lines.join('\n')}`;
+        function buildPosterHtmlDocumentString() {
+            const items = getSortedMyBirthdayGifts();
+            const palette = getPosterThemePalette();
+            const countdown = getMyBirthdayCountdownLabel();
+            const cardsHtml = items.map((item, idx) => {
+                const starsStr = '★'.repeat(item.stars) + '☆'.repeat(5 - item.stars);
+                const priceText = typeof item.price === 'number' && !isNaN(item.price) ? `<span style="color:#6ee7b7;font-weight:700;">${item.price.toFixed(2)} €</span>` : '';
+                const linkText = item.url ? `<div style="margin-top:6px;"><a href="${escapeHtml(item.url)}" style="color:#fde68a;text-decoration:underline;font-size:12px;">${escapeHtml(extractDomain(item.url))}</a></div>` : '';
+                return `
+                    <div style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);border-radius:16px;padding:14px 16px;margin-bottom:10px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <strong>#${idx + 1} ${getCategoryEmoji(item.category)} ${escapeHtml(item.name)}</strong>
+                            <span style="color:#fbbf24;font-weight:800;">${starsStr} (${item.stars}/5)</span>
+                        </div>
+                        ${item.note ? `<div style="font-size:13px;opacity:0.85;margin-top:4px;">${escapeHtml(item.note)}</div>` : ''}
+                        ${priceText ? `<div style="font-size:13px;margin-top:4px;">${priceText}</div>` : ''}
+                        ${linkText}
+                    </div>
+                `;
+            }).join('');
 
+            return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liste d'Anniversaire — WishFlow</title>
+</head>
+<body style="margin:0;padding:24px;font-family:Inter,system-ui,sans-serif;background:${palette.bgCss};color:#ffffff;min-height:100vh;">
+  <div style="max-width:640px;margin:0 auto;background:rgba(255,255,255,0.1);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.28);border-radius:28px;padding:28px;">
+    <div style="font-size:13px;font-weight:700;opacity:0.9;">${palette.emoji} ${escapeHtml(palette.label)} • ${escapeHtml(countdown)}</div>
+    <h1 style="margin:8px 0 6px;font-size:28px;">🎂 Ma Liste d'Anniversaire</h1>
+    <p style="margin:0 0 20px;font-size:14px;opacity:0.8;">${items.length} souhait${items.length > 1 ? 's' : ''} classé${items.length > 1 ? 's' : ''} par priorité</p>
+    ${cardsHtml || '<p style="opacity:0.75;">Aucun cadeau dans la liste.</p>'}
+  </div>
+</body>
+</html>`;
+        }
+
+        function renderBirthdayPosterPreview() {
+            const previewEl = document.getElementById('birthday-poster-preview');
+            if (!previewEl) return;
+
+            const items = getSortedMyBirthdayGifts();
+            const palette = getPosterThemePalette();
+            const countdown = getMyBirthdayCountdownLabel();
+            const topGift = items[0] || null;
+
+            previewEl.style.background = palette.bgCss;
+
+            const itemsHtml = items.length === 0
+                ? `<div class="rounded-2xl bg-black/25 border border-white/15 p-6 text-center text-sm text-white/75">
+                        Ajoutez des cadeaux à votre liste pour composer votre affiche d'anniversaire.
+                   </div>`
+                : items.map((gift, idx) => {
+                    const isTop = idx === 0;
+                    const starsText = '★'.repeat(gift.stars) + '☆'.repeat(5 - gift.stars);
+                    const hasPrice = typeof gift.price === 'number' && !isNaN(gift.price);
+                    return `
+                        <div class="rounded-2xl p-3.5 sm:p-4 border ${isTop ? 'bg-white/18 border-amber-300/70 shadow-lg' : 'bg-black/25 border-white/15'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full" style="background:${palette.badgeBg};border:1px solid ${palette.badgeBorder};color:#ffffff;">
+                                        ${isTop ? '👑 #1 Coup de cœur' : `#${idx + 1}`}
+                                    </span>
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/85">
+                                        ${getCategoryEmoji(gift.category)} ${escapeHtml(gift.category)}
+                                    </span>
+                                    ${hasPrice ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200">${gift.price.toFixed(2)} €</span>` : ''}
+                                </div>
+                                <div class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(gift.name)}</div>
+                                ${gift.note ? `<div class="text-xs text-white/75 mt-0.5 truncate">${escapeHtml(gift.note)}</div>` : ''}
+                                ${gift.url ? `<div class="text-[11px] text-amber-200/90 mt-1 truncate">🔗 ${escapeHtml(extractDomain(gift.url))}</div>` : ''}
+                            </div>
+                            <div class="text-amber-300 font-extrabold text-xs sm:text-sm tracking-wider shrink-0">
+                                ${starsText} <span class="text-white/75 text-[11px]">(${gift.stars}/5)</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            previewEl.innerHTML = `
+                <div class="relative z-10 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-black/30 border border-white/25 text-white">
+                            <span>${palette.emoji}</span>
+                            <span>${escapeHtml(palette.label)}</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-black/30 border border-white/25 text-amber-200">
+                            <span>${escapeHtml(countdown)}</span>
+                        </span>
+                    </div>
+
+                    <div class="pt-1">
+                        <div class="text-xs uppercase tracking-widest font-bold text-white/70">WishFlow • Carte Cadeaux</div>
+                        <h4 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">🎂 Ma Liste d'Anniversaire</h4>
+                        <p class="text-xs sm:text-sm text-white/80 mt-1">
+                            ${items.length} souhait${items.length > 1 ? 's' : ''} classé${items.length > 1 ? 's' : ''} du plus désiré au moins pressé
+                        </p>
+                    </div>
+
+                    ${topGift ? `
+                        <div class="rounded-2xl p-3.5 bg-white/15 border border-amber-300/60 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">⭐ Favori numéro 1</div>
+                                <div class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(topGift.name)}</div>
+                            </div>
+                            <div class="text-amber-300 text-sm font-extrabold shrink-0">${'★'.repeat(topGift.stars)}</div>
+                        </div>
+                    ` : ''}
+
+                    <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                        ${itemsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function openBirthdayPosterModal() {
+            renderBirthdayPosterPreview();
+            const modal = document.getElementById('birthday-poster-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeBirthdayPosterModal() {
+            const modal = document.getElementById('birthday-poster-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function generatePosterPngBlob() {
+            const items = getSortedMyBirthdayGifts();
+            const palette = getPosterThemePalette();
+            const countdown = getMyBirthdayCountdownLabel();
+
+            const width = 900;
+            const rowHeight = 96;
+            const height = Math.max(540, 270 + Math.max(1, items.length) * rowHeight + 90);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return null;
+
+            const grad = ctx.createLinearGradient(0, 0, width, height);
+            grad.addColorStop(0, palette.canvasGrad[0]);
+            grad.addColorStop(0.55, palette.canvasGrad[1]);
+            grad.addColorStop(1, palette.canvasGrad[2]);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Cadre vitré
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.30)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(36, 36, width - 72, height - 72, 36);
+            ctx.fill();
+            ctx.stroke();
+
+            // En-tête affiche
+            ctx.fillStyle = '#fde68a';
+            ctx.font = '700 22px Inter, sans-serif';
+            ctx.fillText(`${palette.emoji} ${palette.label}  •  ${countdown}`, 76, 94);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 42px Inter, sans-serif';
+            ctx.fillText("🎂 Ma Liste d'Anniversaire", 76, 148);
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.font = '500 22px Inter, sans-serif';
+            ctx.fillText(`WishFlow  •  ${items.length} souhait${items.length > 1 ? 's' : ''} classé${items.length > 1 ? 's' : ''} par étoiles`, 76, 186);
+
+            let y = 224;
+            if (items.length === 0) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+                ctx.font = '600 24px Inter, sans-serif';
+                ctx.fillText('Aucun souhait dans la liste pour le moment.', 76, y + 40);
+            } else {
+                items.forEach((gift, idx) => {
+                    const isTop = idx === 0;
+                    ctx.fillStyle = isTop ? 'rgba(251, 191, 36, 0.22)' : 'rgba(0, 0, 0, 0.28)';
+                    ctx.strokeStyle = isTop ? 'rgba(251, 191, 36, 0.85)' : 'rgba(255, 255, 255, 0.18)';
+                    ctx.lineWidth = isTop ? 2.5 : 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(76, y, width - 152, rowHeight - 14, 20);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    const starsStr = '★'.repeat(gift.stars) + '☆'.repeat(5 - gift.stars);
+                    const prefix = isTop ? `👑 #1  ` : `#${idx + 1}  `;
+                    const priceStr = typeof gift.price === 'number' && !isNaN(gift.price) ? ` (${gift.price.toFixed(2)} €)` : '';
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '700 24px Inter, sans-serif';
+                    ctx.fillText(`${prefix}${gift.name}${priceStr}`.slice(0, 44), 100, y + 36);
+
+                    ctx.fillStyle = palette.accentHex;
+                    ctx.font = '800 22px Inter, sans-serif';
+                    ctx.fillText(`${starsStr} ${gift.stars}/5`, width - 255, y + 36);
+
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+                    ctx.font = '500 17px Inter, sans-serif';
+                    const subInfo = [
+                        `${getCategoryEmoji(gift.category)} ${gift.category}`,
+                        gift.note || '',
+                        gift.url ? extractDomain(gift.url) : ''
+                    ].filter(Boolean).join('  •  ');
+                    ctx.fillText(subInfo.slice(0, 62), 100, y + 66);
+
+                    y += rowHeight;
+                });
+            }
+
+            return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        }
+
+        async function downloadPosterPng() {
+            const blob = await generatePosterPngBlob();
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `wishflow-anniversaire-${state.theme || 'noel'}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Affiche PNG téléchargée !', '🖼️');
+        }
+
+        function downloadPosterHtml() {
+            const htmlStr = buildPosterHtmlDocumentString();
+            const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `wishflow-anniversaire-${state.theme || 'noel'}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Carte HTML téléchargée !', '📄');
+        }
+
+        async function sharePosterNative() {
+            const text = buildPosterSummaryPlainText();
+            const blob = await generatePosterPngBlob();
+
+            if (navigator.share) {
+                try {
+                    const shareData = {
+                        title: "Ma Liste d'Anniversaire — WishFlow",
+                        text
+                    };
+                    if (blob && typeof File !== 'undefined' && navigator.canShare) {
+                        const file = new File([blob], `wishflow-anniversaire-${state.theme || 'noel'}.png`, { type: 'image/png' });
+                        if (navigator.canShare({ files: [file] })) {
+                            shareData.files = [file];
+                        }
+                    }
+                    await navigator.share(shareData);
+                    showToast('Liste partagée !', '📤');
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            await downloadPosterPng();
+        }
+
+        function copyPosterPlainText() {
+            const shareText = buildPosterSummaryPlainText();
             const tempArea = document.createElement('textarea');
             tempArea.value = shareText;
             document.body.appendChild(tempArea);
             tempArea.select();
             try {
                 document.execCommand('copy');
-                showToast('Liste copiée dans le presse-papiers !', '📋');
+                showToast('Texte de la liste copié dans le presse-papiers !', '📋');
             } catch (e) {
                 showToast('Impossible de copier la liste', '⚠️');
             }
             document.body.removeChild(tempArea);
+        }
+
+        function shareCurrentList() {
+            openBirthdayPosterModal();
         }
 
         function showToast(message, icon = '✨') {
