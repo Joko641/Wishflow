@@ -892,32 +892,32 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" id="toggle-poster-editor-btn" onclick="togglePosterEditor()"
+                    <button type="button" id="toggle-poster-editor-btn"
                             class="liquid-btn px-3.5 py-2 rounded-2xl text-xs font-bold text-amber-200 flex items-center gap-1.5">
                         <span>✏️</span>
                         <span id="toggle-poster-editor-label">Modifier l'affiche</span>
                     </button>
-                    <button type="button" onclick="closeBirthdayPosterModal()" class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-white/85">
+                    <button type="button" id="close-poster-modal-btn" class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-white/85">
                         ✕
                     </button>
                 </div>
             </div>
 
             <!-- Éditeur complet de l'affiche et de la liste à partager -->
-            <div id="birthday-poster-editor" class="hidden rounded-3xl bg-black/30 border border-white/20 p-4 sm:p-5 space-y-4">
+            <div id="birthday-poster-editor" class="hidden rounded-3xl bg-black/35 border border-white/20 p-4 sm:p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                     <div class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
                         <span>🛠️</span>
-                        <span>Éditeur détaillé de la liste & de l'affiche</span>
+                        <span>Éditeur détaillé de l'affiche & des souhaits</span>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
-                        <button type="button" onclick="applyPosterEditsToMainWishlist()"
+                        <button type="button" id="poster-apply-main-btn"
                                 class="liquid-btn px-3 py-1.5 rounded-xl text-[11px] font-bold text-emerald-200">
-                            💾 Appliquer aussi à ma vraie liste
+                            💾 Appliquer à ma liste
                         </button>
-                        <button type="button" onclick="resetPosterDraftFromMainList()"
+                        <button type="button" id="poster-reset-draft-btn"
                                 class="liquid-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold text-white/80">
-                            ↺ Réinitialiser depuis ma liste
+                            ↺ Réinitialiser
                         </button>
                     </div>
                 </div>
@@ -928,57 +928,63 @@
                         <label for="poster-edit-badge" class="block text-[11px] font-semibold text-white/80 mb-1">
                             🏷️ Badge supérieur
                         </label>
-                        <input type="text" id="poster-edit-badge" oninput="updatePosterMetaField('badgeText', this.value)"
+                        <input type="text" id="poster-edit-badge"
                                class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">
                     </div>
                     <div>
                         <label for="poster-edit-title" class="block text-[11px] font-semibold text-white/80 mb-1">
                             📌 Grand titre de l'affiche
                         </label>
-                        <input type="text" id="poster-edit-title" oninput="updatePosterMetaField('titleText', this.value)"
+                        <input type="text" id="poster-edit-title"
                                class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">
                     </div>
                     <div>
                         <label for="poster-edit-subtitle" class="block text-[11px] font-semibold text-white/80 mb-1">
-                            📝 Sous-titre / message d'intro
+                            📝 Sous-titre / compte à rebours
                         </label>
-                        <input type="text" id="poster-edit-subtitle" oninput="updatePosterMetaField('subtitleText', this.value)"
+                        <input type="text" id="poster-edit-subtitle"
                                class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">
                     </div>
                     <div>
+                        <label for="poster-edit-message" class="block text-[11px] font-semibold text-white/80 mb-1">
+                            💬 Message personnalisé sur l'affiche
+                        </label>
+                        <input type="text" id="poster-edit-message" placeholder="Ex: Mes idées cadeaux préférées ✨"
+                               class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">
+                    </div>
+                    <div class="sm:col-span-2">
                         <label for="poster-edit-footer" class="block text-[11px] font-semibold text-white/80 mb-1">
-                            💌 Mot de fin / pied de page
+                            💌 Signature / pied de page
                         </label>
                         <input type="text" id="poster-edit-footer" placeholder="Ex: Merci d'avance à tous ❤️"
-                               oninput="updatePosterMetaField('footerText', this.value)"
                                class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm">
                     </div>
                 </div>
 
-                <!-- Style visuel, couleur d'accent et affichage des éléments -->
+                <!-- Style visuel et couleur d'accent -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white/5 border border-white/10 rounded-2xl p-3.5">
                     <div>
                         <label for="poster-edit-style" class="block text-[11px] font-semibold text-white/80 mb-1">
-                            🎨 Ambiance visuelle de l'affiche
+                            🎨 Style visuel de l'affiche
                         </label>
-                        <select id="poster-edit-style" onchange="updatePosterMetaField('stylePreset', this.value)"
-                                class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-900/80">
-                            <option value="auto">✨ Suivre le thème actif</option>
-                            <option value="noel">🎄 Noël Rouge & Sapin</option>
-                            <option value="printemps">🌸 Printemps Rose & Menthe</option>
-                            <option value="ete">☀️ Été Océan & Soleil</option>
-                            <option value="automne">🍂 Automne Ambre & Cuivre</option>
-                            <option value="royal">👑 Royal Violet & Or</option>
+                        <select id="poster-edit-style"
+                                class="liquid-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-900/85">
+                            <option value="auto">✨ Auto selon le thème</option>
+                            <option value="noel">🎄 Noël Doré</option>
+                            <option value="printemps">🌸 Printemps Pastel</option>
+                            <option value="ete">☀️ Été Solaire</option>
+                            <option value="automne">🍂 Automne Ambré</option>
+                            <option value="neon">💎 Néon Liquid Glass</option>
                         </select>
                     </div>
                     <div>
                         <label for="poster-edit-accent" class="block text-[11px] font-semibold text-white/80 mb-1">
-                            ✨ Couleur d'accent (étoiles & badges #1)
+                            ✨ Couleur d'accent personnalisée
                         </label>
                         <div class="flex items-center gap-2">
-                            <input type="color" id="poster-edit-accent" oninput="updatePosterMetaField('accentColor', this.value)"
+                            <input type="color" id="poster-edit-accent"
                                    class="w-11 h-9 rounded-xl bg-transparent border border-white/25 cursor-pointer p-0.5">
-                            <button type="button" onclick="updatePosterMetaField('accentColor', '')"
+                            <button type="button" id="poster-reset-accent-btn"
                                     class="liquid-btn px-3 py-2 rounded-xl text-[11px] font-semibold text-white/80">
                                 Auto
                             </button>
@@ -986,52 +992,40 @@
                     </div>
                 </div>
 
-                <!-- Interrupteurs de visibilité de chaque détail -->
+                <!-- Interrupteurs de visibilité de chaque élément -->
                 <div>
                     <div class="text-[11px] font-semibold text-white/80 mb-2">👁️ Afficher ou masquer sur l'affiche :</div>
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" id="poster-vis-countdown" onclick="togglePosterVisibility('showCountdown')"
-                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
-                            ⏳ Compte à rebours
-                        </button>
-                        <button type="button" id="poster-vis-top1" onclick="togglePosterVisibility('showTop1')"
-                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
-                            👑 Favori #1
-                        </button>
-                        <button type="button" id="poster-vis-stars" onclick="togglePosterVisibility('showStars')"
+                        <button type="button" id="poster-vis-stars" data-poster-vis="showStars"
                                 class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
                             ★ Étoiles
                         </button>
-                        <button type="button" id="poster-vis-price" onclick="togglePosterVisibility('showPrice')"
-                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
-                            💶 Prix
-                        </button>
-                        <button type="button" id="poster-vis-category" onclick="togglePosterVisibility('showCategory')"
-                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
-                            🏷️ Catégorie
-                        </button>
-                        <button type="button" id="poster-vis-note" onclick="togglePosterVisibility('showNote')"
-                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
-                            📝 Notes
-                        </button>
-                        <button type="button" id="poster-vis-link" onclick="togglePosterVisibility('showLink')"
+                        <button type="button" id="poster-vis-links" data-poster-vis="showLinks"
                                 class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
                             🔗 Liens
                         </button>
-                        <button type="button" id="poster-vis-emojis" onclick="togglePosterVisibility('showEmojis')"
+                        <button type="button" id="poster-vis-notes" data-poster-vis="showNotes"
                                 class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
-                            😀 Emojis
+                            📝 Notes
+                        </button>
+                        <button type="button" id="poster-vis-countdown" data-poster-vis="showCountdown"
+                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
+                            ⏳ Badge compte à rebours
+                        </button>
+                        <button type="button" id="poster-vis-counter" data-poster-vis="showCounter"
+                                class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-[11px] font-bold">
+                            🔢 Compteur d'objets
                         </button>
                     </div>
                 </div>
 
-                <!-- Édition fine de chaque objet + ajout d'une ligne/cadeau personnalisé -->
+                <!-- Édition complète des objets + ajout d'un objet dédié à l'affiche -->
                 <div class="space-y-2.5 pt-2 border-t border-white/10">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <span class="text-xs font-extrabold text-amber-200">🎁 Objets de la liste (modifiables un par un)</span>
-                        <button type="button" onclick="addCustomPosterItem()"
+                        <span class="text-xs font-extrabold text-amber-200">🎁 Objets de l'affiche (nom, lien, 1–5 étoiles, note, ordre)</span>
+                        <button type="button" id="poster-add-item-btn"
                                 class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold text-amber-200">
-                            ＋ Ajouter un objet / ligne
+                            ＋ Ajouter un objet
                         </button>
                     </div>
                     <div id="poster-items-editor-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
@@ -1043,22 +1037,22 @@
 
             <!-- Actions de partage directes depuis le site -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
-                <button type="button" onclick="sharePosterNative()"
+                <button type="button" id="poster-share-native-btn"
                         class="liquid-btn liquid-btn-primary px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-1.5">
                     <span>📤</span>
                     <span>Partager</span>
                 </button>
-                <button type="button" onclick="downloadPosterPng()"
+                <button type="button" id="poster-download-png-btn"
                         class="liquid-btn px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
                     <span>🖼️</span>
                     <span>Image PNG</span>
                 </button>
-                <button type="button" onclick="downloadPosterHtml()"
+                <button type="button" id="poster-download-html-btn"
                         class="liquid-btn px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
                     <span>📄</span>
                     <span>Carte HTML</span>
                 </button>
-                <button type="button" onclick="copyPosterPlainText()"
+                <button type="button" id="poster-copy-text-btn"
                         class="liquid-btn px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-white/90 flex items-center justify-center gap-1.5">
                     <span>📋</span>
                     <span>Copier le texte</span>
@@ -2540,26 +2534,25 @@
            ===================================================================== */
         let posterDraft = null;
         let posterEditorOpen = false;
+        let posterEventsBound = false;
 
         function createDefaultPosterDraft() {
-            const palette = getPosterThemePalette();
+            const palette = getPosterThemePalette('auto', '');
             const sorted = getSortedMyBirthdayGifts();
             return {
                 badgeText: `${palette.emoji} ${palette.label}`,
                 titleText: "🎂 Ma Liste d'Anniversaire",
-                subtitleText: 'Souhaits classés du plus désiré au moins pressé',
+                subtitleText: getMyBirthdayCountdownLabel(),
+                messageText: 'Souhaits classés du plus désiré au moins pressé',
                 footerText: '',
                 stylePreset: 'auto',
                 accentColor: '',
                 visibility: {
-                    showCountdown: true,
-                    showTop1: true,
                     showStars: true,
-                    showPrice: true,
-                    showCategory: true,
-                    showNote: true,
-                    showLink: true,
-                    showEmojis: true
+                    showLinks: true,
+                    showNotes: true,
+                    showCountdown: true,
+                    showCounter: true
                 },
                 items: sorted.map(g => ({
                     id: g.id,
@@ -2579,73 +2572,220 @@
             if (!posterDraft) {
                 posterDraft = createDefaultPosterDraft();
             }
+            if (!posterDraft.visibility) {
+                posterDraft.visibility = {
+                    showStars: true,
+                    showLinks: true,
+                    showNotes: true,
+                    showCountdown: true,
+                    showCounter: true
+                };
+            }
             return posterDraft;
         }
 
-        function getPosterThemePalette() {
-            const preset = posterDraft && posterDraft.stylePreset && posterDraft.stylePreset !== 'auto'
-                ? posterDraft.stylePreset
-                : (state.theme || 'noel');
+        function getPosterThemePalette(forcePreset = null, forceAccent = null) {
+            const preset = forcePreset !== null
+                ? forcePreset
+                : (posterDraft && posterDraft.stylePreset && posterDraft.stylePreset !== 'auto'
+                    ? posterDraft.stylePreset
+                    : (state.theme || 'noel'));
 
             const palettes = {
                 noel: {
-                    label: 'Édition Noël',
+                    label: 'Noël Doré',
                     emoji: '🎄',
                     bgCss: 'linear-gradient(145deg, #2b0912 0%, #6b141e 48%, #0e4735 100%)',
                     accentHex: '#fbbf24',
                     badgeBg: 'rgba(251, 191, 36, 0.22)',
-                    badgeBorder: 'rgba(253, 224, 71, 0.55)',
                     canvasGrad: ['#2b0912', '#6b141e', '#0e4735']
                 },
                 printemps: {
-                    label: 'Édition Printemps',
+                    label: 'Printemps Pastel',
                     emoji: '🌸',
                     bgCss: 'linear-gradient(145deg, #3a1638 0%, #832a58 50%, #1d5946 100%)',
                     accentHex: '#f472b6',
                     badgeBg: 'rgba(244, 114, 182, 0.22)',
-                    badgeBorder: 'rgba(249, 168, 212, 0.55)',
                     canvasGrad: ['#3a1638', '#832a58', '#1d5946']
                 },
                 ete: {
-                    label: 'Édition Été',
+                    label: 'Été Solaire',
                     emoji: '☀️',
                     bgCss: 'linear-gradient(145deg, #0b2e4c 0%, #1665a8 52%, #b45309 100%)',
                     accentHex: '#38bdf8',
                     badgeBg: 'rgba(56, 189, 248, 0.22)',
-                    badgeBorder: 'rgba(125, 211, 252, 0.55)',
                     canvasGrad: ['#0b2e4c', '#1665a8', '#b45309']
                 },
                 automne: {
-                    label: 'Édition Automne',
+                    label: 'Automne Ambré',
                     emoji: '🍂',
                     bgCss: 'linear-gradient(145deg, #26120a 0%, #852f12 52%, #4a1c05 100%)',
                     accentHex: '#fb923c',
                     badgeBg: 'rgba(251, 146, 60, 0.22)',
-                    badgeBorder: 'rgba(253, 186, 116, 0.55)',
                     canvasGrad: ['#26120a', '#852f12', '#4a1c05']
                 },
-                royal: {
-                    label: 'Édition Royal & Or',
-                    emoji: '👑',
-                    bgCss: 'linear-gradient(145deg, #1b0b38 0%, #4c1d95 50%, #78350f 100%)',
-                    accentHex: '#facc15',
-                    badgeBg: 'rgba(250, 204, 21, 0.22)',
-                    badgeBorder: 'rgba(253, 224, 71, 0.55)',
-                    canvasGrad: ['#1b0b38', '#4c1d95', '#78350f']
+                neon: {
+                    label: 'Néon Liquid Glass',
+                    emoji: '💎',
+                    bgCss: 'linear-gradient(145deg, #09132b 0%, #1d2d6b 50%, #0d4b5e 100%)',
+                    accentHex: '#22d3ee',
+                    badgeBg: 'rgba(34, 211, 238, 0.22)',
+                    canvasGrad: ['#09132b', '#1d2d6b', '#0d4b5e']
                 }
             };
             const base = palettes[preset] || palettes.noel;
-            const customAccent = posterDraft && posterDraft.accentColor ? posterDraft.accentColor : '';
+            const customAccent = forceAccent !== null
+                ? forceAccent
+                : (posterDraft && posterDraft.accentColor ? posterDraft.accentColor : '');
             return Object.assign({}, base, {
                 accentHex: customAccent || base.accentHex
             });
         }
 
-        function stripEmojisIfNeeded(text) {
-            const draft = ensurePosterDraft();
-            if (!text) return '';
-            if (draft.visibility.showEmojis) return text;
-            return text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\s{2,}/g, ' ').trim();
+        function bindPosterModalEventsOnce() {
+            if (posterEventsBound) return;
+            posterEventsBound = true;
+
+            const toggleEditorBtn = document.getElementById('toggle-poster-editor-btn');
+            const closeBtn = document.getElementById('close-poster-modal-btn');
+            const applyMainBtn = document.getElementById('poster-apply-main-btn');
+            const resetDraftBtn = document.getElementById('poster-reset-draft-btn');
+            const resetAccentBtn = document.getElementById('poster-reset-accent-btn');
+            const addItemBtn = document.getElementById('poster-add-item-btn');
+
+            const badgeInput = document.getElementById('poster-edit-badge');
+            const titleInput = document.getElementById('poster-edit-title');
+            const subInput = document.getElementById('poster-edit-subtitle');
+            const msgInput = document.getElementById('poster-edit-message');
+            const footerInput = document.getElementById('poster-edit-footer');
+            const styleSelect = document.getElementById('poster-edit-style');
+            const accentInput = document.getElementById('poster-edit-accent');
+            const itemsListEl = document.getElementById('poster-items-editor-list');
+
+            const shareNativeBtn = document.getElementById('poster-share-native-btn');
+            const downloadPngBtn = document.getElementById('poster-download-png-btn');
+            const downloadHtmlBtn = document.getElementById('poster-download-html-btn');
+            const copyTextBtn = document.getElementById('poster-copy-text-btn');
+
+            if (toggleEditorBtn) {
+                toggleEditorBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    togglePosterEditor();
+                });
+            }
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    closeBirthdayPosterModal();
+                });
+            }
+
+            if (applyMainBtn) {
+                applyMainBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    applyPosterEditsToMainWishlist();
+                });
+            }
+
+            if (resetDraftBtn) {
+                resetDraftBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    resetPosterDraftFromMainList();
+                });
+            }
+
+            if (resetAccentBtn) {
+                resetAccentBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    updatePosterMetaField('accentColor', '');
+                    if (accentInput) accentInput.value = getPosterThemePalette().accentHex;
+                });
+            }
+
+            if (addItemBtn) {
+                addItemBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    addCustomPosterItem();
+                });
+            }
+
+            if (badgeInput) {
+                badgeInput.addEventListener('input', (e) => updatePosterMetaField('badgeText', e.target.value));
+            }
+            if (titleInput) {
+                titleInput.addEventListener('input', (e) => updatePosterMetaField('titleText', e.target.value));
+            }
+            if (subInput) {
+                subInput.addEventListener('input', (e) => updatePosterMetaField('subtitleText', e.target.value));
+            }
+            if (msgInput) {
+                msgInput.addEventListener('input', (e) => updatePosterMetaField('messageText', e.target.value));
+            }
+            if (footerInput) {
+                footerInput.addEventListener('input', (e) => updatePosterMetaField('footerText', e.target.value));
+            }
+            if (styleSelect) {
+                styleSelect.addEventListener('change', (e) => {
+                    updatePosterMetaField('stylePreset', e.target.value);
+                    if (accentInput) accentInput.value = getPosterThemePalette().accentHex;
+                });
+            }
+            if (accentInput) {
+                accentInput.addEventListener('input', (e) => updatePosterMetaField('accentColor', e.target.value));
+            }
+
+            document.querySelectorAll('[data-poster-vis]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const visKey = btn.getAttribute('data-poster-vis');
+                    if (visKey) togglePosterVisibility(visKey);
+                });
+            });
+
+            if (itemsListEl) {
+                itemsListEl.addEventListener('input', (e) => {
+                    const row = e.target.closest('[data-poster-item-id]');
+                    if (!row) return;
+                    const itemId = row.getAttribute('data-poster-item-id');
+                    const field = e.target.getAttribute('data-item-field');
+                    if (!itemId || !field) return;
+                    updatePosterItemField(itemId, field, e.target.value, false);
+                });
+
+                itemsListEl.addEventListener('change', (e) => {
+                    const row = e.target.closest('[data-poster-item-id]');
+                    if (!row) return;
+                    const itemId = row.getAttribute('data-poster-item-id');
+                    const field = e.target.getAttribute('data-item-field');
+                    if (!itemId || !field) return;
+                    if (e.target.type === 'checkbox') {
+                        updatePosterItemField(itemId, field, e.target.checked, true);
+                    } else {
+                        updatePosterItemField(itemId, field, e.target.value, true);
+                    }
+                });
+
+                itemsListEl.addEventListener('click', (e) => {
+                    const actionBtn = e.target.closest('[data-item-action]');
+                    if (!actionBtn) return;
+                    const row = actionBtn.closest('[data-poster-item-id]');
+                    if (!row) return;
+                    const itemId = row.getAttribute('data-poster-item-id');
+                    const action = actionBtn.getAttribute('data-item-action');
+                    if (!itemId || !action) return;
+
+                    if (action === 'up') movePosterItem(itemId, -1);
+                    else if (action === 'down') movePosterItem(itemId, 1);
+                    else if (action === 'remove') removePosterItem(itemId);
+                });
+            }
+
+            if (shareNativeBtn) shareNativeBtn.addEventListener('click', sharePosterNative);
+            if (downloadPngBtn) downloadPngBtn.addEventListener('click', downloadPosterPng);
+            if (downloadHtmlBtn) downloadHtmlBtn.addEventListener('click', downloadPosterHtml);
+            if (copyTextBtn) copyTextBtn.addEventListener('click', copyPosterPlainText);
         }
 
         function syncPosterEditorInputs() {
@@ -2655,33 +2795,22 @@
             const badgeInput = document.getElementById('poster-edit-badge');
             const titleInput = document.getElementById('poster-edit-title');
             const subInput = document.getElementById('poster-edit-subtitle');
+            const msgInput = document.getElementById('poster-edit-message');
             const footerInput = document.getElementById('poster-edit-footer');
             const styleSelect = document.getElementById('poster-edit-style');
             const accentInput = document.getElementById('poster-edit-accent');
 
-            if (badgeInput) badgeInput.value = draft.badgeText;
-            if (titleInput) titleInput.value = draft.titleText;
-            if (subInput) subInput.value = draft.subtitleText;
-            if (footerInput) footerInput.value = draft.footerText;
-            if (styleSelect) styleSelect.value = draft.stylePreset || 'auto';
-            if (accentInput) accentInput.value = palette.accentHex;
+            if (badgeInput && document.activeElement !== badgeInput) badgeInput.value = draft.badgeText;
+            if (titleInput && document.activeElement !== titleInput) titleInput.value = draft.titleText;
+            if (subInput && document.activeElement !== subInput) subInput.value = draft.subtitleText;
+            if (msgInput && document.activeElement !== msgInput) msgInput.value = draft.messageText;
+            if (footerInput && document.activeElement !== footerInput) footerInput.value = draft.footerText;
+            if (styleSelect && document.activeElement !== styleSelect) styleSelect.value = draft.stylePreset || 'auto';
+            if (accentInput && document.activeElement !== accentInput) accentInput.value = palette.accentHex;
 
-            const visMap = {
-                showCountdown: 'poster-vis-countdown',
-                showTop1: 'poster-vis-top1',
-                showStars: 'poster-vis-stars',
-                showPrice: 'poster-vis-price',
-                showCategory: 'poster-vis-category',
-                showNote: 'poster-vis-note',
-                showLink: 'poster-vis-link',
-                showEmojis: 'poster-vis-emojis'
-            };
-
-            Object.keys(visMap).forEach(key => {
-                const btn = document.getElementById(visMap[key]);
-                if (btn) {
-                    btn.classList.toggle('liquid-btn-active', Boolean(draft.visibility[key]));
-                }
+            document.querySelectorAll('[data-poster-vis]').forEach(btn => {
+                const key = btn.getAttribute('data-poster-vis');
+                btn.classList.toggle('liquid-btn-active', Boolean(draft.visibility[key]));
             });
 
             renderPosterItemsEditorList();
@@ -2694,7 +2823,7 @@
             const btnEl = document.getElementById('toggle-poster-editor-btn');
 
             if (editorEl) editorEl.classList.toggle('hidden', !posterEditorOpen);
-            if (labelEl) labelEl.textContent = posterEditorOpen ? 'Masquer l\'éditeur' : 'Modifier l\'affiche';
+            if (labelEl) labelEl.textContent = posterEditorOpen ? "Fermer l'éditeur" : "Modifier l'affiche";
             if (btnEl) btnEl.classList.toggle('liquid-btn-active', posterEditorOpen);
 
             if (posterEditorOpen) {
@@ -2705,16 +2834,11 @@
         function updatePosterMetaField(field, value) {
             const draft = ensurePosterDraft();
             draft[field] = value;
-            if (field === 'stylePreset' && !draft.accentColor) {
-                const accentInput = document.getElementById('poster-edit-accent');
-                if (accentInput) accentInput.value = getPosterThemePalette().accentHex;
-            }
             renderBirthdayPosterPreview();
         }
 
         function togglePosterVisibility(key) {
             const draft = ensurePosterDraft();
-            if (!draft.visibility) draft.visibility = {};
             draft.visibility[key] = !draft.visibility[key];
             syncPosterEditorInputs();
             renderBirthdayPosterPreview();
@@ -2731,7 +2855,7 @@
             const draft = ensurePosterDraft();
             draft.items.unshift({
                 id: 'pitem-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-                name: 'Nouveau souhait',
+                name: 'Nouveau cadeau',
                 stars: 5,
                 price: null,
                 category: 'Autre',
@@ -2744,7 +2868,7 @@
             renderBirthdayPosterPreview();
         }
 
-        function updatePosterItemField(itemId, field, value) {
+        function updatePosterItemField(itemId, field, value, shouldRerenderList = false) {
             const draft = ensurePosterDraft();
             const item = draft.items.find(i => i.id === itemId);
             if (!item) return;
@@ -2760,7 +2884,7 @@
                 item[field] = value;
             }
 
-            if (field === 'included' || field === 'stars') {
+            if (shouldRerenderList) {
                 renderPosterItemsEditorList();
             }
             renderBirthdayPosterPreview();
@@ -2812,7 +2936,7 @@
             state.gifts = [...updatedMeGifts, ...otherGifts];
             saveState();
             renderGiftsList();
-            showToast('Modifications appliquées à votre vraie liste !', '💾');
+            showToast('Modifications appliquées à votre liste !', '💾');
         }
 
         function renderPosterItemsEditorList() {
@@ -2821,54 +2945,43 @@
             const draft = ensurePosterDraft();
 
             if (!draft.items.length) {
-                listEl.innerHTML = `<p class="text-xs text-white/60 text-center py-3">Aucun objet. Cliquez sur « + Ajouter un objet / ligne ».</p>`;
+                listEl.innerHTML = `<p class="text-xs text-white/60 text-center py-3">Aucun objet. Cliquez sur « + Ajouter un objet ».</p>`;
                 return;
             }
 
             listEl.innerHTML = draft.items.map((item, idx) => {
-                const priceVal = typeof item.price === 'number' && !isNaN(item.price) ? item.price : '';
                 return `
-                    <div class="rounded-2xl bg-white/5 border border-white/15 p-3 space-y-2.5 ${item.included ? '' : 'opacity-55'}">
+                    <div data-poster-item-id="${escapeHtml(item.id)}"
+                         class="rounded-2xl bg-white/5 border border-white/15 p-3 space-y-2.5 ${item.included ? '' : 'opacity-55'}">
                         <div class="flex items-center justify-between gap-2">
                             <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
-                                <input type="checkbox" ${item.included ? 'checked' : ''}
-                                       onchange="updatePosterItemField('${escapeHtml(item.id)}', 'included', this.checked)"
+                                <input type="checkbox" data-item-field="included" ${item.included ? 'checked' : ''}
                                        class="accent-amber-400 w-4 h-4 rounded cursor-pointer">
                                 <span>#${idx + 1} Inclure sur l'affiche</span>
                             </label>
                             <div class="flex items-center gap-1">
-                                <button type="button" onclick="movePosterItem('${escapeHtml(item.id)}', -1)"
+                                <button type="button" data-item-action="up"
                                         title="Monter" class="liquid-btn px-2 py-1 rounded-lg text-xs">↑</button>
-                                <button type="button" onclick="movePosterItem('${escapeHtml(item.id)}', 1)"
+                                <button type="button" data-item-action="down"
                                         title="Descendre" class="liquid-btn px-2 py-1 rounded-lg text-xs">↓</button>
-                                <button type="button" onclick="removePosterItem('${escapeHtml(item.id)}')"
+                                <button type="button" data-item-action="remove"
                                         title="Retirer" class="liquid-btn px-2 py-1 rounded-lg text-xs text-rose-200">✕</button>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                            <input type="text" value="${escapeHtml(item.name)}" placeholder="Nom du cadeau"
-                                   oninput="updatePosterItemField('${escapeHtml(item.id)}', 'name', this.value)"
-                                   class="liquid-input sm:col-span-5 px-3 py-1.5 rounded-xl text-xs">
-                            <select onchange="updatePosterItemField('${escapeHtml(item.id)}', 'stars', this.value)"
-                                    class="liquid-input sm:col-span-3 px-2.5 py-1.5 rounded-xl text-xs bg-slate-900/80">
+                            <input type="text" data-item-field="name" value="${escapeHtml(item.name)}" placeholder="Nom de l'objet"
+                                   class="liquid-input sm:col-span-7 px-3 py-1.5 rounded-xl text-xs">
+                            <select data-item-field="stars"
+                                    class="liquid-input sm:col-span-5 px-2.5 py-1.5 rounded-xl text-xs bg-slate-900/85">
                                 ${[5, 4, 3, 2, 1].map(s => `<option value="${s}" ${Number(item.stars) === s ? 'selected' : ''}>${'★'.repeat(s)} (${s}/5)</option>`).join('')}
-                            </select>
-                            <input type="number" min="0" step="0.01" value="${escapeHtml(String(priceVal))}" placeholder="Prix €"
-                                   oninput="updatePosterItemField('${escapeHtml(item.id)}', 'price', this.value)"
-                                   class="liquid-input sm:col-span-2 px-2.5 py-1.5 rounded-xl text-xs">
-                            <select onchange="updatePosterItemField('${escapeHtml(item.id)}', 'category', this.value)"
-                                    class="liquid-input sm:col-span-2 px-2 py-1.5 rounded-xl text-xs bg-slate-900/80">
-                                ${['Tech', 'Mode', 'Maison', 'Loisirs', 'Beauté', 'Autre'].map(cat => `<option value="${cat}" ${item.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}
                             </select>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <input type="text" value="${escapeHtml(item.note || '')}" placeholder="Précision / note..."
-                                   oninput="updatePosterItemField('${escapeHtml(item.id)}', 'note', this.value)"
+                            <input type="text" data-item-field="note" value="${escapeHtml(item.note || '')}" placeholder="Note / précision..."
                                    class="liquid-input px-3 py-1.5 rounded-xl text-xs">
-                            <input type="url" value="${escapeHtml(item.url || '')}" placeholder="https://lien-du-cadeau..."
-                                   oninput="updatePosterItemField('${escapeHtml(item.id)}', 'url', this.value)"
+                            <input type="url" data-item-field="url" value="${escapeHtml(item.url || '')}" placeholder="https://lien-de-l-objet..."
                                    class="liquid-input px-3 py-1.5 rounded-xl text-xs">
                         </div>
                     </div>
@@ -2910,32 +3023,34 @@
             const draft = ensurePosterDraft();
             const items = getPosterActiveItems();
             const palette = getPosterThemePalette();
-            const countdown = stripEmojisIfNeeded(getMyBirthdayCountdownLabel());
-            const badgeText = stripEmojisIfNeeded(draft.badgeText || `${palette.emoji} ${palette.label}`);
-            const titleText = stripEmojisIfNeeded(draft.titleText || "Ma Liste d'Anniversaire");
+            const badgeText = draft.badgeText || `${palette.emoji} ${palette.label}`;
+            const titleText = draft.titleText || "Ma Liste d'Anniversaire";
+            const subText = draft.subtitleText || '';
+            const msgText = draft.messageText || '';
+            const footerText = draft.footerText || '';
 
             const lines = items.map((item, idx) => {
                 const starsStr = draft.visibility.showStars ? ` [${'★'.repeat(item.stars)}${'☆'.repeat(5 - item.stars)}]` : '';
-                const pricePart = draft.visibility.showPrice && typeof item.price === 'number' && !isNaN(item.price) ? ` — ${item.price.toFixed(2)} €` : '';
-                const notePart = draft.visibility.showNote && item.note ? ` (${stripEmojisIfNeeded(item.note)})` : '';
-                const urlPart = draft.visibility.showLink && item.url ? `\n    Lien : ${item.url}` : '';
-                const catPart = draft.visibility.showCategory ? ` • ${stripEmojisIfNeeded(`${getCategoryEmoji(item.category)} ${item.category}`)}` : '';
-                return `${idx + 1}. ${stripEmojisIfNeeded(item.name)}${pricePart}${notePart}${catPart}${starsStr}${urlPart}`;
+                const notePart = draft.visibility.showNotes && item.note ? ` — ${item.note}` : '';
+                const urlPart = draft.visibility.showLinks && item.url ? `\n    Lien : ${item.url}` : '';
+                return `${idx + 1}. ${item.name}${notePart}${starsStr}${urlPart}`;
             });
 
-            const headerParts = [
-                `${titleText} — WishFlow (${badgeText})`,
-                draft.visibility.showCountdown ? `${countdown} • ${items.length} souhait${items.length > 1 ? 's' : ''}` : `${items.length} souhait${items.length > 1 ? 's' : ''}`
-            ];
+            const metaParts = [
+                draft.visibility.showCountdown && subText ? subText : '',
+                draft.visibility.showCounter ? `${items.length} objet${items.length > 1 ? 's' : ''}` : ''
+            ].filter(Boolean).join(' • ');
 
             const result = [
-                ...headerParts,
+                `${titleText} — WishFlow (${badgeText})`,
+                metaParts,
+                msgText,
                 '',
-                lines.length ? lines.join('\n') : 'Aucun souhait ajouté pour le moment.'
-            ];
+                lines.length ? lines.join('\n') : 'Aucun objet sélectionné.'
+            ].filter(line => line !== '');
 
-            if (draft.visibility.showNote && draft.footerText && draft.footerText.trim()) {
-                result.push('', stripEmojisIfNeeded(draft.footerText.trim()));
+            if (footerText.trim()) {
+                result.push('', footerText.trim());
             }
 
             return result.join('\n');
@@ -2945,32 +3060,34 @@
             const draft = ensurePosterDraft();
             const items = getPosterActiveItems();
             const palette = getPosterThemePalette();
-            const countdown = stripEmojisIfNeeded(getMyBirthdayCountdownLabel());
-            const badgeText = stripEmojisIfNeeded(draft.badgeText || `${palette.emoji} ${palette.label}`);
-            const titleText = stripEmojisIfNeeded(draft.titleText || "Ma Liste d'Anniversaire");
-            const subtitleText = stripEmojisIfNeeded(draft.subtitleText || '');
-            const footerText = stripEmojisIfNeeded(draft.footerText || '');
+            const badgeText = draft.badgeText || `${palette.emoji} ${palette.label}`;
+            const titleText = draft.titleText || "Ma Liste d'Anniversaire";
+            const subText = draft.subtitleText || '';
+            const msgText = draft.messageText || '';
+            const footerText = draft.footerText || '';
 
             const cardsHtml = items.map((item, idx) => {
                 const starsStr = draft.visibility.showStars ? `<span style="color:${palette.accentHex};font-weight:800;">${'★'.repeat(item.stars)}${'☆'.repeat(5 - item.stars)} (${item.stars}/5)</span>` : '';
-                const priceText = draft.visibility.showPrice && typeof item.price === 'number' && !isNaN(item.price) ? `<div style="font-size:13px;margin-top:4px;color:#6ee7b7;font-weight:700;">${item.price.toFixed(2)} €</div>` : '';
-                const catText = draft.visibility.showCategory ? `<span style="font-size:11px;opacity:0.8;margin-left:8px;">${stripEmojisIfNeeded(`${getCategoryEmoji(item.category)} ${item.category}`)}</span>` : '';
-                const noteHtml = draft.visibility.showNote && item.note ? `<div style="font-size:13px;opacity:0.85;margin-top:4px;">${escapeHtml(stripEmojisIfNeeded(item.note))}</div>` : '';
-                const linkText = draft.visibility.showLink && item.url ? `<div style="margin-top:6px;"><a href="${escapeHtml(item.url)}" style="color:${palette.accentHex};text-decoration:underline;font-size:12px;">${escapeHtml(extractDomain(item.url))}</a></div>` : '';
-                const itemIcon = draft.visibility.showEmojis ? `${getCategoryEmoji(item.category)} ` : '';
+                const noteHtml = draft.visibility.showNotes && item.note ? `<div style="font-size:13px;opacity:0.85;margin-top:4px;">${escapeHtml(item.note)}</div>` : '';
+                const linkText = draft.visibility.showLinks && item.url ? `<div style="margin-top:6px;"><a href="${escapeHtml(item.url)}" style="color:${palette.accentHex};text-decoration:underline;font-size:12px;">${escapeHtml(extractDomain(item.url))}</a></div>` : '';
 
                 return `
                     <div style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);border-radius:16px;padding:14px 16px;margin-bottom:10px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                            <div><strong>#${idx + 1} ${itemIcon}${escapeHtml(stripEmojisIfNeeded(item.name))}</strong>${catText}</div>
+                            <div><strong>#${idx + 1} ${escapeHtml(item.name)}</strong></div>
                             ${starsStr}
                         </div>
                         ${noteHtml}
-                        ${priceText}
                         ${linkText}
                     </div>
                 `;
             }).join('');
+
+            const metaLine = [
+                escapeHtml(badgeText),
+                draft.visibility.showCountdown && subText ? escapeHtml(subText) : '',
+                draft.visibility.showCounter ? `${items.length} objet${items.length > 1 ? 's' : ''}` : ''
+            ].filter(Boolean).join(' • ');
 
             return `<!DOCTYPE html>
 <html lang="fr">
@@ -2981,10 +3098,10 @@
 </head>
 <body style="margin:0;padding:24px;font-family:Inter,system-ui,sans-serif;background:${palette.bgCss};color:#ffffff;min-height:100vh;">
   <div style="max-width:640px;margin:0 auto;background:rgba(255,255,255,0.1);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.28);border-radius:28px;padding:28px;">
-    <div style="font-size:13px;font-weight:700;opacity:0.9;">${escapeHtml(badgeText)}${draft.visibility.showCountdown ? ` • ${escapeHtml(countdown)}` : ''}</div>
+    <div style="font-size:13px;font-weight:700;opacity:0.9;">${metaLine}</div>
     <h1 style="margin:8px 0 6px;font-size:28px;">${escapeHtml(titleText)}</h1>
-    ${subtitleText ? `<p style="margin:0 0 18px;font-size:14px;opacity:0.82;">${escapeHtml(subtitleText)}</p>` : '<div style="height:12px;"></div>'}
-    ${cardsHtml || '<p style="opacity:0.75;">Aucun cadeau dans la liste.</p>'}
+    ${msgText ? `<p style="margin:0 0 18px;font-size:14px;opacity:0.82;">${escapeHtml(msgText)}</p>` : '<div style="height:12px;"></div>'}
+    ${cardsHtml || '<p style="opacity:0.75;">Aucun objet dans la liste.</p>'}
     ${footerText ? `<p style="margin:18px 0 0;font-size:13px;opacity:0.85;text-align:center;">${escapeHtml(footerText)}</p>` : ''}
   </div>
 </body>
@@ -2998,47 +3115,35 @@
             const draft = ensurePosterDraft();
             const items = getPosterActiveItems();
             const palette = getPosterThemePalette();
-            const countdown = stripEmojisIfNeeded(getMyBirthdayCountdownLabel());
             const topGift = items[0] || null;
-            const badgeText = stripEmojisIfNeeded(draft.badgeText || `${palette.emoji} ${palette.label}`);
-            const titleText = stripEmojisIfNeeded(draft.titleText || "Ma Liste d'Anniversaire");
-            const subtitleText = stripEmojisIfNeeded(draft.subtitleText || '');
-            const footerText = stripEmojisIfNeeded(draft.footerText || '');
+            const badgeText = draft.badgeText || `${palette.emoji} ${palette.label}`;
+            const titleText = draft.titleText || "Ma Liste d'Anniversaire";
+            const subText = draft.subtitleText || '';
+            const msgText = draft.messageText || '';
+            const footerText = draft.footerText || '';
 
             previewEl.style.background = palette.bgCss;
 
             const itemsHtml = items.length === 0
                 ? `<div class="rounded-2xl bg-black/25 border border-white/15 p-6 text-center text-sm text-white/75">
-                        Aucun cadeau sélectionné sur l'affiche. Activez ou ajoutez un objet dans l'éditeur.
+                        Aucun objet sélectionné sur l'affiche. Activez ou ajoutez un objet dans l'éditeur.
                    </div>`
                 : items.map((gift, idx) => {
-                    const isTop = idx === 0 && draft.visibility.showTop1;
+                    const isTop = idx === 0;
                     const starsText = `${'★'.repeat(gift.stars)}${'☆'.repeat(5 - gift.stars)}`;
-                    const hasPrice = draft.visibility.showPrice && typeof gift.price === 'number' && !isNaN(gift.price);
-                    const catLabel = stripEmojisIfNeeded(`${getCategoryEmoji(gift.category)} ${gift.category}`);
-                    const itemName = stripEmojisIfNeeded(gift.name);
-                    const itemNote = stripEmojisIfNeeded(gift.note || '');
 
                     return `
                         <div class="rounded-2xl p-3.5 sm:p-4 border ${isTop ? 'bg-white/18 shadow-lg' : 'bg-black/25 border-white/15'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                              style="${isTop ? `border-color: ${palette.accentHex};` : ''}">
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                                    ${draft.visibility.showTop1 ? `
-                                        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full" style="background:${palette.badgeBg};border:1px solid ${palette.accentHex};color:#ffffff;">
-                                            ${idx === 0 ? stripEmojisIfNeeded('👑 #1 Coup de cœur') : `#${idx + 1}`}
-                                        </span>
-                                    ` : ''}
-                                    ${draft.visibility.showCategory ? `
-                                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/85">
-                                            ${escapeHtml(catLabel)}
-                                        </span>
-                                    ` : ''}
-                                    ${hasPrice ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200">${gift.price.toFixed(2)} €</span>` : ''}
+                                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full" style="background:${palette.badgeBg};border:1px solid ${palette.accentHex};color:#ffffff;">
+                                        ${idx === 0 ? '👑 #1 Coup de cœur' : `#${idx + 1}`}
+                                    </span>
                                 </div>
-                                <div class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(itemName)}</div>
-                                ${draft.visibility.showNote && itemNote ? `<div class="text-xs text-white/75 mt-0.5 truncate">${escapeHtml(itemNote)}</div>` : ''}
-                                ${draft.visibility.showLink && gift.url ? `<div class="text-[11px] mt-1 truncate" style="color:${palette.accentHex};">${draft.visibility.showEmojis ? '🔗 ' : ''}${escapeHtml(extractDomain(gift.url))}</div>` : ''}
+                                <div class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(gift.name)}</div>
+                                ${draft.visibility.showNotes && gift.note ? `<div class="text-xs text-white/75 mt-0.5 truncate">${escapeHtml(gift.note)}</div>` : ''}
+                                ${draft.visibility.showLinks && gift.url ? `<div class="text-[11px] mt-1 truncate" style="color:${palette.accentHex};">🔗 ${escapeHtml(extractDomain(gift.url))}</div>` : ''}
                             </div>
                             ${draft.visibility.showStars ? `
                                 <div class="font-extrabold text-xs sm:text-sm tracking-wider shrink-0" style="color:${palette.accentHex};">
@@ -3055,24 +3160,31 @@
                         <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-black/30 border border-white/25 text-white">
                             <span>${escapeHtml(badgeText)}</span>
                         </span>
-                        ${draft.visibility.showCountdown ? `
-                            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-black/30 border border-white/25" style="color:${palette.accentHex};">
-                                <span>${escapeHtml(countdown)}</span>
-                            </span>
-                        ` : ''}
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${draft.visibility.showCountdown && subText ? `
+                                <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-black/30 border border-white/25" style="color:${palette.accentHex};">
+                                    <span>${escapeHtml(subText)}</span>
+                                </span>
+                            ` : ''}
+                            ${draft.visibility.showCounter ? `
+                                <span class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-black/30 border border-white/25 text-white/90">
+                                    <span>${items.length} objet${items.length > 1 ? 's' : ''}</span>
+                                </span>
+                            ` : ''}
+                        </div>
                     </div>
 
                     <div class="pt-1">
                         <div class="text-xs uppercase tracking-widest font-bold text-white/70">WishFlow • Carte Cadeaux</div>
                         <h4 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">${escapeHtml(titleText)}</h4>
-                        ${subtitleText ? `<p class="text-xs sm:text-sm text-white/80 mt-1">${escapeHtml(subtitleText)}</p>` : ''}
+                        ${msgText ? `<p class="text-xs sm:text-sm text-white/80 mt-1">${escapeHtml(msgText)}</p>` : ''}
                     </div>
 
-                    ${topGift && draft.visibility.showTop1 ? `
+                    ${topGift ? `
                         <div class="rounded-2xl p-3.5 bg-white/15 border flex items-center justify-between gap-3" style="border-color:${palette.accentHex};">
                             <div class="min-w-0">
-                                <div class="text-[11px] font-extrabold uppercase tracking-wider" style="color:${palette.accentHex};">${escapeHtml(stripEmojisIfNeeded('⭐ Favori numéro 1'))}</div>
-                                <div class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(stripEmojisIfNeeded(topGift.name))}</div>
+                                <div class="text-[11px] font-extrabold uppercase tracking-wider" style="color:${palette.accentHex};">⭐ Favori numéro 1</div>
+                                <div class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(topGift.name)}</div>
                             </div>
                             ${draft.visibility.showStars ? `<div class="text-sm font-extrabold shrink-0" style="color:${palette.accentHex};">${'★'.repeat(topGift.stars)}</div>` : ''}
                         </div>
@@ -3092,6 +3204,7 @@
         }
 
         function openBirthdayPosterModal() {
+            bindPosterModalEventsOnce();
             posterDraft = createDefaultPosterDraft();
             togglePosterEditor(false);
             renderBirthdayPosterPreview();
@@ -3108,11 +3221,11 @@
             const draft = ensurePosterDraft();
             const items = getPosterActiveItems();
             const palette = getPosterThemePalette();
-            const countdown = stripEmojisIfNeeded(getMyBirthdayCountdownLabel());
-            const badgeText = stripEmojisIfNeeded(draft.badgeText || `${palette.emoji} ${palette.label}`);
-            const titleText = stripEmojisIfNeeded(draft.titleText || "Ma Liste d'Anniversaire");
-            const subtitleText = stripEmojisIfNeeded(draft.subtitleText || '');
-            const footerText = stripEmojisIfNeeded(draft.footerText || '');
+            const badgeText = draft.badgeText || `${palette.emoji} ${palette.label}`;
+            const titleText = draft.titleText || "Ma Liste d'Anniversaire";
+            const subText = draft.subtitleText || '';
+            const msgText = draft.messageText || '';
+            const footerText = draft.footerText || '';
 
             const width = 900;
             const rowHeight = 96;
@@ -3142,7 +3255,11 @@
 
             ctx.fillStyle = palette.accentHex;
             ctx.font = '700 22px Inter, sans-serif';
-            const topMeta = draft.visibility.showCountdown ? `${badgeText}  •  ${countdown}` : badgeText;
+            const topMeta = [
+                badgeText,
+                draft.visibility.showCountdown && subText ? subText : '',
+                draft.visibility.showCounter ? `${items.length} objet${items.length > 1 ? 's' : ''}` : ''
+            ].filter(Boolean).join('  •  ');
             ctx.fillText(topMeta.slice(0, 65), 76, 94);
 
             ctx.fillStyle = '#ffffff';
@@ -3151,17 +3268,17 @@
 
             ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
             ctx.font = '500 21px Inter, sans-serif';
-            ctx.fillText((subtitleText || `WishFlow  •  ${items.length} souhait${items.length > 1 ? 's' : ''}`).slice(0, 64), 76, 184);
+            ctx.fillText((msgText || `WishFlow  •  ${items.length} objet${items.length > 1 ? 's' : ''}`).slice(0, 64), 76, 184);
 
             let y = 222;
             if (items.length === 0) {
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
                 ctx.font = '600 24px Inter, sans-serif';
-                ctx.fillText('Aucun souhait sélectionné sur l\'affiche.', 76, y + 40);
+                ctx.fillText('Aucun objet sélectionné sur l\'affiche.', 76, y + 40);
                 y += rowHeight;
             } else {
                 items.forEach((gift, idx) => {
-                    const isTop = idx === 0 && draft.visibility.showTop1;
+                    const isTop = idx === 0;
                     ctx.fillStyle = isTop ? 'rgba(255, 255, 255, 0.18)' : 'rgba(0, 0, 0, 0.28)';
                     ctx.strokeStyle = isTop ? palette.accentHex : 'rgba(255, 255, 255, 0.18)';
                     ctx.lineWidth = isTop ? 2.5 : 1.5;
@@ -3170,13 +3287,10 @@
                     ctx.fill();
                     ctx.stroke();
 
-                    const prefix = draft.visibility.showTop1 ? (idx === 0 ? '#1  ' : `#${idx + 1}  `) : `${idx + 1}. `;
-                    const iconPrefix = draft.visibility.showEmojis ? `${getCategoryEmoji(gift.category)} ` : '';
-                    const priceStr = draft.visibility.showPrice && typeof gift.price === 'number' && !isNaN(gift.price) ? ` (${gift.price.toFixed(2)} €)` : '';
-
+                    const prefix = idx === 0 ? '#1  ' : `#${idx + 1}  `;
                     ctx.fillStyle = '#ffffff';
                     ctx.font = '700 23px Inter, sans-serif';
-                    ctx.fillText(`${prefix}${iconPrefix}${stripEmojisIfNeeded(gift.name)}${priceStr}`.slice(0, 44), 100, y + 36);
+                    ctx.fillText(`${prefix}${gift.name}`.slice(0, 44), 100, y + 36);
 
                     if (draft.visibility.showStars) {
                         const starsStr = '★'.repeat(gift.stars) + '☆'.repeat(5 - gift.stars);
@@ -3188,9 +3302,8 @@
                     ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
                     ctx.font = '500 17px Inter, sans-serif';
                     const subInfo = [
-                        draft.visibility.showCategory ? stripEmojisIfNeeded(`${getCategoryEmoji(gift.category)} ${gift.category}`) : '',
-                        draft.visibility.showNote && gift.note ? stripEmojisIfNeeded(gift.note) : '',
-                        draft.visibility.showLink && gift.url ? extractDomain(gift.url) : ''
+                        draft.visibility.showNotes && gift.note ? gift.note : '',
+                        draft.visibility.showLinks && gift.url ? extractDomain(gift.url) : ''
                     ].filter(Boolean).join('  •  ');
                     ctx.fillText(subInfo.slice(0, 62), 100, y + 66);
 
@@ -3382,6 +3495,7 @@
            ===================================================================== */
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
+            bindPosterModalEventsOnce();
             setSeasonTheme(state.theme);
             applyLanguageUI();
             renderSeasonCountdown();
