@@ -581,6 +581,12 @@
                             class="liquid-btn px-3 py-2 rounded-xl text-sm font-semibold flex items-center justify-center">
                         <span>⚙️</span>
                     </button>
+                    <!-- Bouton Widgets -->
+                    <button type="button" id="widgets-toggle-btn" onclick="openWidgetsModal()"
+                            title="Widgets"
+                            class="liquid-btn px-3 py-2 rounded-xl text-sm font-semibold flex items-center justify-center">
+                        <span>🧩</span>
+                    </button>
                     <!-- Thèmes saisonniers (Noël collé à Printemps) -->
                     <button type="button" onclick="setSeasonTheme('noel')" data-theme-btn="noel"
                             class="liquid-btn liquid-btn-active px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
@@ -1013,6 +1019,119 @@
             </div>
         </div>
     </div>
+
+    <!-- Modale Widgets (iPhone, Samsung/Android, Tablette & PC) -->
+    <div id="widgets-modal" class="hidden fixed inset-0 z-[126] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md overflow-y-auto">
+        <div class="modal-pop liquid-glass-panel w-full max-w-2xl rounded-3xl p-5 sm:p-6 space-y-5 border border-white/30 max-h-[92vh] overflow-y-auto my-auto">
+            <div class="flex items-start justify-between gap-3 border-b border-white/15 pb-3.5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-2xl shrink-0">
+                        🧩
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold leading-tight">Widgets WishFlow</h3>
+                        <p class="text-xs text-white/70 mt-0.5">Créez un widget pour iPhone, Samsung/Android, tablette ou PC</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeWidgetsModal()" class="liquid-btn px-2.5 py-1 rounded-xl text-xs font-bold text-white/85">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Choix du type de widget -->
+            <div class="space-y-2">
+                <div class="text-xs font-bold text-amber-200">1. Choisissez le type de widget</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button type="button" data-widget-type-btn="list" onclick="setWidgetType('list')"
+                            class="liquid-btn liquid-btn-active p-3 rounded-2xl text-left flex items-center gap-2.5">
+                        <span class="text-xl">🎁</span>
+                        <span class="text-xs font-bold">Liste de cadeaux</span>
+                    </button>
+                    <button type="button" data-widget-type-btn="alarm" onclick="setWidgetType('alarm')"
+                            class="liquid-btn p-3 rounded-2xl text-left flex items-center gap-2.5">
+                        <span class="text-xl">⏰</span>
+                        <span class="text-xs font-bold">Prochaine alarme</span>
+                    </button>
+                    <button type="button" data-widget-type-btn="countdown" onclick="setWidgetType('countdown')"
+                            class="liquid-btn p-3 rounded-2xl text-left flex items-center gap-2.5">
+                        <span class="text-xl">⏳</span>
+                        <span class="text-xs font-bold">Compte à rebours</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Choix de la saison (si compte à rebours) + Taille -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div id="widget-season-picker" class="hidden flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-widget-season-btn="noel" onclick="setWidgetSeason('noel')"
+                            class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-xs font-bold">🎄 Noël</button>
+                    <button type="button" data-widget-season-btn="printemps" onclick="setWidgetSeason('printemps')"
+                            class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold">🌸 Printemps</button>
+                    <button type="button" data-widget-season-btn="ete" onclick="setWidgetSeason('ete')"
+                            class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold">☀️ Été</button>
+                    <button type="button" data-widget-season-btn="automne" onclick="setWidgetSeason('automne')"
+                            class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold">🍂 Automne</button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-semibold text-white/75 mr-1">Taille :</span>
+                    <button type="button" data-widget-size-btn="small" onclick="setWidgetSize('small')"
+                            class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold">Petit (2×2)</button>
+                    <button type="button" data-widget-size-btn="medium" onclick="setWidgetSize('medium')"
+                            class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-xs font-bold">Moyen (4×2)</button>
+                </div>
+            </div>
+
+            <!-- Aperçu en direct -->
+            <div class="rounded-3xl bg-black/30 border border-white/15 p-4 flex flex-col items-center justify-center gap-3">
+                <div class="text-[11px] uppercase tracking-wider font-bold text-white/60">Aperçu en direct</div>
+                <div id="widget-live-preview" class="w-full flex justify-center"></div>
+            </div>
+
+            <!-- Actions principales -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                <button type="button" onclick="toggleFloatingWidget()" id="toggle-floating-widget-btn"
+                        class="liquid-btn px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
+                    <span>📌</span>
+                    <span id="toggle-floating-widget-label">Mini-widget flottant</span>
+                </button>
+                <button type="button" onclick="copyWidgetUrl()"
+                        class="liquid-btn liquid-btn-primary px-3 py-2.5 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+                    <span>📋</span>
+                    <span>Copier le lien</span>
+                </button>
+                <button type="button" onclick="openWidgetPopupWindow()"
+                        class="liquid-btn px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
+                    <span>🪟</span>
+                    <span>Ouvrir fenêtre</span>
+                </button>
+                <button type="button" onclick="downloadStandaloneWidgetHtml()"
+                        class="liquid-btn px-3 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
+                    <span>📄</span>
+                    <span>Export HTML</span>
+                </button>
+            </div>
+
+            <!-- Guide d'installation par plateforme -->
+            <div class="rounded-2xl bg-black/25 border border-white/15 p-3.5 space-y-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-widget-tab-btn="ios" onclick="setWidgetPlatformTab('ios')"
+                            class="liquid-btn liquid-btn-active px-3 py-1.5 rounded-xl text-xs font-bold">🍎 iPhone / iPad</button>
+                    <button type="button" data-widget-tab-btn="android" onclick="setWidgetPlatformTab('android')"
+                            class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold">🤖 Samsung / Android</button>
+                    <button type="button" data-widget-tab-btn="pc" onclick="setWidgetPlatformTab('pc')"
+                            class="liquid-btn px-3 py-1.5 rounded-xl text-xs font-bold">💻 PC / Mac</button>
+                </div>
+                <div id="widget-platform-guide" class="text-xs text-white/80 leading-relaxed"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mini-widget flottant dans l'application -->
+    <div id="floating-mini-widget" class="hidden fixed bottom-5 right-5 z-[110] w-[265px] sm:w-[300px]"></div>
+
+    <!-- Mode widget autonome (?widget=...) -->
+    <div id="standalone-widget-root" class="hidden fixed inset-0 z-[200] flex items-center justify-center p-4"></div>
 
     <!-- Modale Affiche de Partage (Mode Anniversaire - Que pour moi) -->
     <div id="birthday-poster-modal" class="hidden fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md overflow-y-auto">
@@ -3646,6 +3765,22 @@
            ===================================================================== */
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
+            const params = new URLSearchParams(window.location.search);
+            const standaloneType = params.get('widget');
+            if (standaloneType && ['list', 'alarm', 'countdown'].includes(standaloneType)) {
+                const seasonParam = params.get('season');
+                const sizeParam = params.get('size');
+                if (seasonParam && ['noel', 'printemps', 'ete', 'automne'].includes(seasonParam)) {
+                    widgetConfig.season = seasonParam;
+                    setSeasonTheme(seasonParam);
+                } else {
+                    setSeasonTheme(state.theme);
+                }
+                widgetConfig.type = standaloneType;
+                widgetConfig.size = sizeParam === 'small' ? 'small' : 'medium';
+                initStandaloneWidgetMode();
+                return;
+            }
             bindPosterModalEventsOnce();
             setSeasonTheme(state.theme);
             applyLanguageUI();
@@ -3659,6 +3794,323 @@
             processDueScheduledNotifications();
             setInterval(processDueScheduledNotifications, 3000);
         });
+
+        /* =====================================================================
+           WIDGETS CROSS-PLATFORM (APERÇU, FLOTTANT, URL AUTONOME & EXPORT HTML)
+           ===================================================================== */
+        let widgetConfig = {
+            type: 'list',
+            season: 'noel',
+            size: 'medium',
+            floating: false,
+            platformTab: 'ios'
+        };
+        let widgetTickIntervalId = null;
+
+        const WIDGET_PLATFORM_GUIDES = {
+            ios: "<strong>iPhone / iPad :</strong> Copiez le lien du widget ci-dessus, ouvrez-le dans <strong>Safari</strong> puis touchez <strong>Partager → Sur l'écran d'accueil</strong>. Vous pouvez aussi coller ce lien dans une app comme <em>Scriptable</em> ou <em>Web Widget</em> pour l'afficher directement sur votre écran d'accueil.",
+            android: "<strong>Samsung / Android :</strong> Copiez le lien du widget, ouvrez-le dans <strong>Chrome</strong> ou <strong>Microsoft Edge</strong> puis choisissez <strong>Ajouter à l'écran d'accueil</strong>. Pour un vrai widget sur le bureau, utilisez une app compatible (<em>KWGT</em> ou <em>Web Widget</em>) avec ce lien.",
+            pc: "<strong>PC / Mac (Microsoft Edge / Chrome) :</strong> Cliquez sur <strong>Ouvrir fenêtre</strong> pour lancer une fenêtre widget compacte, ou ouvrez le lien copié dans Edge puis cliquez sur <strong>⋯ → Applications → Installer en tant qu'application</strong> pour l'épingler sur votre bureau."
+        };
+
+        function getWidgetUrl(type = widgetConfig.type, season = widgetConfig.season, size = widgetConfig.size) {
+            const url = new URL(window.location.href);
+            url.search = '';
+            url.hash = '';
+            url.searchParams.set('widget', type);
+            if (type === 'countdown') {
+                url.searchParams.set('season', season);
+            }
+            url.searchParams.set('size', size);
+            return url.toString();
+        }
+
+        function getSeasonCountdownDetails(seasonKey) {
+            const now = new Date();
+            const year = now.getFullYear();
+            const targets = {
+                noel: { month: 11, day: 25, label: 'Noël', emoji: '🎄' },
+                printemps: { month: 2, day: 20, label: 'Printemps', emoji: '🌸' },
+                ete: { month: 5, day: 21, label: 'Été', emoji: '☀️' },
+                automne: { month: 8, day: 22, label: 'Automne', emoji: '🍂' }
+            };
+            const cfg = targets[seasonKey] || targets.noel;
+            let targetDate = new Date(year, cfg.month, cfg.day, 0, 0, 0);
+            if (targetDate <= now) {
+                targetDate = new Date(year + 1, cfg.month, cfg.day, 0, 0, 0);
+            }
+            const diffMs = Math.max(0, targetDate - now);
+            const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diffMs / (1000 * 60)) % 60);
+            return { ...cfg, days, hours, minutes };
+        }
+
+        function getNextScheduledAlarm() {
+            const list = Array.isArray(state.scheduledNotifications) ? state.scheduledNotifications : [];
+            if (!list.length) return null;
+            return list
+                .slice()
+                .sort((a, b) => (a.targetTimestamp || 0) - (b.targetTimestamp || 0))[0];
+        }
+
+        function renderWidgetCardHtml(type, season, size, isStandalone = false) {
+            const isSmall = size === 'small';
+            const sizeClass = isStandalone
+                ? (isSmall ? 'w-full max-w-[260px]' : 'w-full max-w-[420px]')
+                : (isSmall ? 'w-[220px]' : 'w-full max-w-[380px]');
+
+            let innerHtml = '';
+
+            if (type === 'list') {
+                const limit = isSmall ? 3 : 5;
+                const sorted = state.gifts
+                    .slice()
+                    .sort((a, b) => (b.stars - a.stars) || (b.createdAt - a.createdAt))
+                    .slice(0, limit);
+
+                const rows = sorted.length
+                    ? sorted.map((g, idx) => `
+                        <div class="flex items-center justify-between gap-2 py-1.5 ${idx > 0 ? 'border-t border-white/10' : ''}">
+                            <span class="text-xs font-bold text-white truncate">${escapeHtml(g.name)}</span>
+                            <span class="text-[11px] font-extrabold text-amber-300 shrink-0">${'★'.repeat(Math.min(5, Math.max(1, g.stars)))}</span>
+                        </div>
+                    `).join('')
+                    : `<p class="text-xs text-white/65 py-3 text-center">Aucun cadeau dans la liste.</p>`;
+
+                innerHtml = `
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-base">🎁</span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-200">Liste de cadeaux</span>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 border border-white/20">${state.gifts.length}</span>
+                    </div>
+                    <div class="space-y-0.5">${rows}</div>
+                `;
+            } else if (type === 'alarm') {
+                const next = getNextScheduledAlarm();
+                if (!next) {
+                    innerHtml = `
+                        <div class="flex items-center gap-1.5 mb-2">
+                            <span class="text-base">⏰</span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-200">Prochaine alarme</span>
+                        </div>
+                        <p class="text-xs text-white/70 py-3 text-center">Aucune alarme programmée.</p>
+                    `;
+                } else {
+                    const diffMs = Math.max(0, (next.targetTimestamp || 0) - Date.now());
+                    const d = Math.floor(diffMs / 86400000);
+                    const h = Math.floor((diffMs / 3600000) % 24);
+                    const m = Math.floor((diffMs / 60000) % 60);
+                    const s = Math.floor((diffMs / 1000) % 60);
+                    const countdownText = diffMs === 0
+                        ? 'Maintenant !'
+                        : (d > 0 ? `${d}j ${h}h ${m}m` : `${h}h ${m}m ${String(s).padStart(2, '0')}s`);
+                    const modeLabel = next.repeatMode === 'loop' ? '🔁 En boucle' : '1️⃣ Une fois';
+
+                    innerHtml = `
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-base">⏰</span>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-200">Prochaine alarme</span>
+                            </div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200">${modeLabel}</span>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">${countdownText}</div>
+                        <div class="text-xs font-bold text-amber-200/95 truncate mt-1">${escapeHtml(next.gift ? next.gift.name : 'Alarme cadeau')}</div>
+                        ${isSmall ? '' : `<div class="text-[11px] text-white/65 truncate mt-0.5">${escapeHtml(next.scheduleLabel || '')}</div>`}
+                    `;
+                }
+            } else {
+                const cd = getSeasonCountdownDetails(season);
+                innerHtml = `
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-base">${cd.emoji}</span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-200">${cd.label}</span>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 border border-white/20">Compte à rebours</span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-3xl sm:text-4xl font-extrabold text-white leading-none">${cd.days}</span>
+                        <span class="text-xs font-bold text-amber-200 uppercase">jour${cd.days > 1 ? 's' : ''}</span>
+                        <span class="text-sm font-bold text-white/75 ml-1">${cd.hours}h ${String(cd.minutes).padStart(2, '0')}m</span>
+                    </div>
+                    <p class="text-[11px] text-white/70 mt-1.5">Avant ${cd.label} • WishFlow</p>
+                `;
+            }
+
+            return `
+                <div class="liquid-glass-panel rounded-3xl p-4 ${sizeClass} border border-white/30 shadow-2xl">
+                    ${innerHtml}
+                </div>
+            `;
+        }
+
+        function refreshWidgetsUI() {
+            const previewEl = document.getElementById('widget-live-preview');
+            if (previewEl) {
+                previewEl.innerHTML = renderWidgetCardHtml(widgetConfig.type, widgetConfig.season, widgetConfig.size, false);
+            }
+
+            const seasonPicker = document.getElementById('widget-season-picker');
+            if (seasonPicker) {
+                seasonPicker.classList.toggle('hidden', widgetConfig.type !== 'countdown');
+            }
+
+            document.querySelectorAll('[data-widget-type-btn]').forEach(btn => {
+                btn.classList.toggle('liquid-btn-active', btn.getAttribute('data-widget-type-btn') === widgetConfig.type);
+            });
+            document.querySelectorAll('[data-widget-season-btn]').forEach(btn => {
+                btn.classList.toggle('liquid-btn-active', btn.getAttribute('data-widget-season-btn') === widgetConfig.season);
+            });
+            document.querySelectorAll('[data-widget-size-btn]').forEach(btn => {
+                btn.classList.toggle('liquid-btn-active', btn.getAttribute('data-widget-size-btn') === widgetConfig.size);
+            });
+            document.querySelectorAll('[data-widget-tab-btn]').forEach(btn => {
+                btn.classList.toggle('liquid-btn-active', btn.getAttribute('data-widget-tab-btn') === widgetConfig.platformTab);
+            });
+
+            const guideEl = document.getElementById('widget-platform-guide');
+            if (guideEl) guideEl.innerHTML = WIDGET_PLATFORM_GUIDES[widgetConfig.platformTab] || WIDGET_PLATFORM_GUIDES.ios;
+
+            const floatLabel = document.getElementById('toggle-floating-widget-label');
+            const floatBtn = document.getElementById('toggle-floating-widget-btn');
+            if (floatLabel) floatLabel.textContent = widgetConfig.floating ? 'Masquer flottant' : 'Mini-widget flottant';
+            if (floatBtn) floatBtn.classList.toggle('liquid-btn-active', widgetConfig.floating);
+
+            renderFloatingWidget();
+        }
+
+        function renderFloatingWidget() {
+            const el = document.getElementById('floating-mini-widget');
+            if (!el) return;
+            if (!widgetConfig.floating) {
+                el.classList.add('hidden');
+                return;
+            }
+            el.classList.remove('hidden');
+            el.innerHTML = `
+                <div class="relative">
+                    <button type="button" onclick="toggleFloatingWidget()" title="Fermer le mini-widget"
+                            class="liquid-btn absolute -top-2 -right-2 z-10 w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center">
+                        ✕
+                    </button>
+                    ${renderWidgetCardHtml(widgetConfig.type, widgetConfig.season, 'small', true)}
+                </div>
+            `;
+        }
+
+        function openWidgetsModal() {
+            refreshWidgetsUI();
+            const modal = document.getElementById('widgets-modal');
+            if (modal) modal.classList.remove('hidden');
+            if (!widgetTickIntervalId) {
+                widgetTickIntervalId = setInterval(() => {
+                    const m = document.getElementById('widgets-modal');
+                    if ((m && !m.classList.contains('hidden')) || widgetConfig.floating) {
+                        refreshWidgetsUI();
+                    }
+                }, 1000);
+            }
+        }
+
+        function closeWidgetsModal() {
+            const modal = document.getElementById('widgets-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function setWidgetType(type) {
+            widgetConfig.type = type;
+            refreshWidgetsUI();
+        }
+
+        function setWidgetSeason(season) {
+            widgetConfig.season = season;
+            refreshWidgetsUI();
+        }
+
+        function setWidgetSize(size) {
+            widgetConfig.size = size;
+            refreshWidgetsUI();
+        }
+
+        function setWidgetPlatformTab(tab) {
+            widgetConfig.platformTab = tab;
+            refreshWidgetsUI();
+        }
+
+        function toggleFloatingWidget() {
+            widgetConfig.floating = !widgetConfig.floating;
+            refreshWidgetsUI();
+        }
+
+        function copyWidgetUrl() {
+            const link = getWidgetUrl();
+            const temp = document.createElement('textarea');
+            temp.value = link;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Lien du widget copié !', '📋');
+            } catch (e) {
+                showToast('Impossible de copier le lien', '⚠️');
+            }
+            document.body.removeChild(temp);
+        }
+
+        function openWidgetPopupWindow() {
+            const link = getWidgetUrl();
+            const w = widgetConfig.size === 'small' ? 300 : 460;
+            const h = widgetConfig.size === 'small' ? 280 : 320;
+            window.open(link, 'wishflow_widget', `width=${w},height=${h},resizable=yes`);
+        }
+
+        function downloadStandaloneWidgetHtml() {
+            const cardHtml = renderWidgetCardHtml(widgetConfig.type, widgetConfig.season, widgetConfig.size, true);
+            const htmlDoc = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WishFlow Widget</title>
+<script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,#14080e 0%,#58111a 55%,#0b3b2c 100%);color:#fff;font-family:Inter,system-ui,sans-serif;">
+  ${cardHtml}
+</body>
+</html>`;
+            const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `wishflow-widget-${widgetConfig.type}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Widget HTML exporté !', '📄');
+        }
+
+        function initStandaloneWidgetMode() {
+            const splash = document.getElementById('netflix-splash');
+            if (splash) splash.style.display = 'none';
+            const mainWrap = document.querySelector('.max-w-5xl');
+            if (mainWrap) mainWrap.classList.add('hidden');
+            animateSeasonCanvas();
+
+            const root = document.getElementById('standalone-widget-root');
+            if (!root) return;
+            root.classList.remove('hidden');
+
+            const render = () => {
+                root.innerHTML = renderWidgetCardHtml(widgetConfig.type, widgetConfig.season, widgetConfig.size, true);
+            };
+            render();
+            setInterval(render, 1000);
+        }
 
         /* =====================================================================
            GESTION DES CADEAUX & UTILITAIRES D'AFFICHAGE
